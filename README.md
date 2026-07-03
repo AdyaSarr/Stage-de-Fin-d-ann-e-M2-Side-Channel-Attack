@@ -243,21 +243,21 @@ $$\det(M_X)\neq 0$$
 
 1. **Classic McEliece team.** *Classic McEliece: conservative code-based cryptography*. NIST PQC Round 4 submission (2022). [https://classic.mceliece.org/](https://classic.mceliece.org/)
 
-2. **Daniel J. Bernstein.** *Understanding binary-Goppa decoding*. IACR Communications in Cryptology, 2024. [https://cic.iacr.org/p/1/1/14/](https://cic.iacr.org/p/1/1/14/)
+2. **Daniel J. Bernstein.** *Understanding binary-Goppa decoding*. IACR Communications in Cryptology, 2024. [https://cic.iacr.org/p/1/1/14/](https://cic.iacr.org/p/1/1/14)
 
-3. **Nicolas Vallet, Brice Colombie, Vlad-Florin Drăgoi, Vincent Grosso, Pierre-Louis Cayrel**[https://cic.iacr.org/p/2/2/26/pdf](https://cic.iacr.org/p/2/2/26/pdf).
+3. **Nicolas Vallet, Brice Colombie, Vlad-Florin Drăgoi, Vincent Grosso, Pierre-Louis Cayrel**. [https://cic.iacr.org/p/2/2/26/pdf](https://cic.iacr.org/p/2/2/26/pdf).
 
-4. **Vlad Dragoi, Brice Colombier, Nicolas Vallet, Pierre-Louis Cayrel, Vincent Grosso.**[https://hal.science/hal-04835914/document](https://hal.science/hal-04835914/document)
+4. **Vlad Dragoi, Brice Colombier, Nicolas Vallet, Pierre-Louis Cayrel, Vincent Grosso.** [https://hal.science/hal-04835914/document](https://hal.science/hal-04835914/document)
 
 5. **Michaël Bulois , Pierre-Louis Cayrel , Vlad-Florin Drăgoi , and Vincent Grosso**.[https://hal.science/hal-05621977v1/document](https://hal.science/hal-05621977v1/document)
 
 6. **Annelie Heuser⋆, Olivier Rioul, and Sylvain Guilley**.[https://eprint.iacr.org/2014/527.pdf](https://eprint.iacr.org/2014/527.pdf)
 
-7. **D. PEl, C. WANG AND J.OMURA.**[https://ieeexplore.ieee.org/document/1057152](https://ieeexplore.ieee.org/document/1057152)
+7. **D. PEl, C. WANG AND J.OMURA.** [https://ieeexplore.ieee.org/document/1057152](https://ieeexplore.ieee.org/document/1057152)
 
 8. **Ian F. Blake, XuHong Gao, Ronald C. Mullin, Scott A. Vanstone & Tomik Yaghoobian.** [https://link.springer.com/chapter/10.1007/978-1-4757-2226-0_4](https://link.springer.com/chapter/10.1007/978-1-4757-2226-0_4)
 
-9. **Deking.**[https://perso.eleves.ens-rennes.fr/people/david.michel/agreg/Dedekind.pdf](https://perso.eleves.ens-rennes.fr/people/david.michel/agreg/Dedekind.pdf)
+9. **Deking**. [https://perso.eleves.ens-rennes.fr/people/david.michel/agreg/Dedekind.pdf](https://perso.eleves.ens-rennes.fr/people/david.michel/agreg/Dedekind.pdf)
 ## Auteur
 
 **Adya SARR**  

@@ -107,6 +107,6 @@ if __name__ == '__main__':
         coeffs = CLASSIC_MCELIECE_IRREDUCIBLE_POLYNOMIAL[param]['irreducible_polynomial']
         irred = galois.Poly(coeffs, field=galois.GF(2))
         
-        result = proposition3(param, theta_int=2, verbose=True)
+        result = proposition3(param, theta_int=2, verbose=False)
         verdict = "✓ OUI" if result['engendre_base_normale'] else "✗ NON"
         print(f"{param:<28} {m:>3} {str(irred):<40} {result['rank']:>5} {verdict}")

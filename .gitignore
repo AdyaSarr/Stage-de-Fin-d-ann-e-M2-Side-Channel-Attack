@@ -39,3 +39,4 @@ Thumbs.db
 # Notebooks Jupyter
 .ipynb_checkpoints/
 docs/*.pdf
+docs/*.pdf

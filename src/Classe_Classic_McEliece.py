@@ -72,12 +72,12 @@ class ClassicMcEliece:
             # === Step 1 : Generate the Goppa polynomial G ===
             while True:
                 g = gf.Poly.Random(self.t, field=self.GF2m)
-                if g.is_irreducible:
+                if g.is_irreducible():
                     break
             #print(f"g_{i} = {g}")
             if not g.is_monic:
                 g = g * (g.coeffs[0] ** -1)
-            assert g.is_irreducible and g.is_monic and g.degree == self.t
+            assert g.is_irreducible() and g.is_monic and g.degree == self.t
             self.G = g
 
             # === Step 2 : Generate the support L of the Goppa code ===

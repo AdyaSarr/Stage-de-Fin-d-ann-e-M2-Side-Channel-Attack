@@ -20,6 +20,7 @@ CLASSIC_MCELIECE_IRREDUCIBLE_POLYNOMIAL = {
     'mceliece6688128': {'m': 13, 't': 128, 'n': 6688, 'irreducible_polynomial':   [1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1]},
     'mceliece6960119': {'m': 13, 't': 119, 'n': 6960, 'irreducible_polynomial':   [1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1]},
     'mceliece8192128': {'m': 13, 't': 128, 'n': 8192, 'irreducible_polynomial':   [1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 1, 1]},
+    'toyeliece':       {'m':  9, 't': 20,  'n': 512,  'irreducible_polynomial':   [1, 0, 0, 0, 0, 1, 0, 0, 0, 1]}
 }
 
 

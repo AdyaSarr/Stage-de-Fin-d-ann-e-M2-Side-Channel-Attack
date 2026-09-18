@@ -25,6 +25,8 @@ from Classe_Classic_McEliece import ClassicMcEliece
 from Classe_Decodeur_FFT import DecodorFFT
 from GoppaReconstructor import GoppaAttack
 
+# ---- Reproductibilité : graine aléatoire fixée ----
+np.random.seed(42)
 
 # =========================================================================
 #                   Prinyter functions
@@ -443,6 +445,7 @@ if __name__ == '__main__':
         #param = 'mceliece6688128'
         #param = 'mceliece6960119'
         #param = 'mceliece8192128'
+        #param = 'toyeliece'
     
     print()
     print("#" * 70)

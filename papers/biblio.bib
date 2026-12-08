@@ -1,0 +1,415 @@
+% =====================================================================
+%  biblio.bib — Article CASCADE (Classic McEliece side-channel)
+% =====================================================================
+
+% ---------- Fondamentaux : corps finis, codes, algorithmes ----------
+@book{lidl1986,
+  author    = {Rudolf Lidl and Harald Niederreiter},
+  title     = {Introduction to Finite Fields and Their Applications},
+  publisher = {Cambridge University Press},
+  year      = {1986},
+  address   = {Cambridge},
+  note      = {Textbook edition derived from \emph{Finite Fields},
+               Encyclopedia of Mathematics and Its Applications, vol.~20, 1983},
+}
+
+@book{macwilliams1977,
+  author    = {F. J. MacWilliams and N. J. A. Sloane},
+  title     = {The Theory of Error-Correcting Codes},
+  publisher = {North-Holland},
+  year      = {1977},
+  address   = {Amsterdam},
+}
+
+@book{roth2006,
+  author    = {Ron M. Roth},
+  title     = {Introduction to Coding Theory},
+  publisher = {Cambridge University Press},
+  year      = {2006},
+}
+
+@article{bernstein2024,
+  author  = {Daniel J. Bernstein},
+  title   = {Understanding binary-{G}oppa decoding},
+  journal = {{IACR} Communications in Cryptology},
+  volume  = {1},
+  number  = {1},
+  year    = {2024},
+  url     = {https://cic.iacr.org/p/1/1/14},
+}
+
+@book{cormen2022,
+  author    = {Thomas H. Cormen and Charles E. Leiserson
+               and Ronald L. Rivest and Clifford Stein},
+  title     = {Introduction to Algorithms},
+  publisher = {MIT Press},
+  edition   = {4},
+  year      = {2022},
+  address   = {Cambridge, MA},
+}
+
+@article{rader1968,
+  author  = {Charles M. Rader},
+  title   = {Discrete {F}ourier transforms when the number of
+             data samples is prime},
+  journal = {Proceedings of the IEEE},
+  volume  = {56}, number = {6}, pages = {1107--1108}, year = {1968},
+}
+
+@article{bluestein1970,
+  author  = {Leo I. Bluestein},
+  title   = {A linear filtering approach to the computation of
+             discrete {F}ourier transform},
+  journal = {IEEE Transactions on Audio and Electroacoustics},
+  volume  = {18}, number = {4}, pages = {451--455}, year = {1970},
+}
+
+@book{ross2010,
+  author    = {Sheldon M. Ross},
+  title     = {A First Course in Probability},
+  publisher = {Pearson}, edition = {8}, year = {2010},
+}
+
+% ---------- Classic McEliece : spécification & standardisation ----------
+@misc{mceliece_spec_2022,
+  author = {Daniel J. Bernstein and Tung Chou and Carlos Cid and others},
+  title  = {Classic {M}c{E}liece: conservative code-based cryptography.
+            Cryptosystem specification},
+  year   = {2022}, month = {October},
+  note   = {NIST PQC Round 4 submission},
+  url    = {https://classic.mceliece.org/mceliece-spec-20221023.pdf},
+}
+
+@misc{mceliece_iso_2026,
+  author       = {{Classic McEliece Team}},
+  title        = {Classic {M}c{E}liece: {ISO} standardization},
+  year         = {2026},
+  howpublished = {\url{https://classic.mceliece.org/iso.html}},
+  note         = {ISO standardized Classic McEliece in June 2026.
+                  Accessed: 2026-09-30},
+}
+
+@misc{mceliece_nist_page,
+  author       = {{Classic McEliece Team}},
+  title        = {Classic {M}c{E}liece: {NIST} submission history},
+  year         = {2026},
+  howpublished = {\url{https://classic.mceliece.org/nist.html}},
+  note         = {Accessed: 2026-09-30},
+}
+
+@misc{classicmceliece,
+  author       = {{Classic McEliece Team}},
+  title        = {{Classic McEliece}},
+  year         = {2017},
+  howpublished = {\url{https://classic.mceliece.org/}},
+  note         = {Accessed: 2026-07-17},
+}
+
+@misc{hqc2025,
+  author       = {Carlos Aguilar Melchor and Nicolas Aragon and Slim Bettaieb and
+                  Lo\"ic Bidoux and Olivier Blazy and Jurjen Bos and
+                  Jean-Christophe Deneuville and Arnaud Dion and Philippe Gaborit and
+                  J\'er\^ome Lacan and Edoardo Persichetti and Jean-Marc Robert and
+                  Pascal V\'eron and Gilles Z\'emor},
+  title        = {{HQC}: {H}amming {Q}uasi-{C}yclic},
+  howpublished = {Fourth-round submission to the {NIST} Post-Quantum Cryptography
+                  Standardization Project, specification version 2025-08-22},
+  year         = {2025},
+  note         = {\url{https://pqc-hqc.org}}
+}
+
+% ---------- Cryptographie fondée sur les codes / post-quantique ----------
+@article{mceliece1978,
+  author  = {Robert J. McEliece},
+  title   = {A Public-Key Cryptosystem Based on Algebraic Coding Theory},
+  journal = {DSN Progress Report},
+  volume  = {42--44}, pages = {114--116}, year = {1978},
+}
+
+@article{berlekamp1978,
+  author  = {Elwyn R. Berlekamp and Robert J. McEliece
+             and Henk C. A. van Tilborg},
+  title   = {On the Inherent Intractability of Certain Coding Problems},
+  journal = {IEEE Transactions on Information Theory},
+  volume  = {24}, number = {3}, pages = {384--386}, year = {1978},
+}
+
+@incollection{overbeck2009,
+  author    = {Raphael Overbeck and Nicolas Sendrier},
+  title     = {Code-based cryptography},
+  booktitle = {Post-Quantum Cryptography},
+  editor    = {Daniel J. Bernstein and Johannes Buchmann
+               and Erik Dahmen},
+  publisher = {Springer}, pages = {95--145}, year = {2009},
+}
+
+@article{shor1997,
+  author  = {Peter W. Shor},
+  title   = {Polynomial-Time Algorithms for Prime Factorization and
+             Discrete Logarithms on a Quantum Computer},
+  journal = {SIAM Journal on Computing},
+  volume  = {26}, number = {5}, pages = {1484--1509}, year = {1997},
+  doi     = {10.1137/S0097539795293172},
+}
+
+% ---------- Analyse par canal auxiliaire (généralités) ----------
+@book{mangard2007,
+  author    = {Stefan Mangard and Elisabeth Oswald and Thomas Popp},
+  title     = {Power Analysis Attacks: Revealing the Secrets of Smart Cards},
+  publisher = {Springer},
+  year      = {2007},
+}
+
+@inproceedings{kocher1996,
+  author    = {Paul C. Kocher},
+  title     = {Timing Attacks on Implementations of {D}iffie-{H}ellman,
+               {RSA}, {DSS}, and Other Systems},
+  booktitle = {Advances in Cryptology --- CRYPTO'96},
+  series    = {LNCS}, volume = {1109}, pages = {104--113},
+  publisher = {Springer}, year = {1996},
+}
+
+@inproceedings{kocher1999,
+  author    = {Paul Kocher and Joshua Jaffe and Benjamin Jun},
+  title     = {Differential Power Analysis},
+  booktitle = {Advances in Cryptology --- CRYPTO'99},
+  series    = {LNCS}, volume = {1666}, pages = {388--397},
+  publisher = {Springer}, year = {1999},
+}
+
+@inproceedings{gandolfi2001,
+  author    = {Karine Gandolfi and Christophe Mourtel and Francis Olivier},
+  title     = {Electromagnetic Analysis: Concrete Results},
+  booktitle = {Cryptographic Hardware and Embedded Systems --- CHES 2001},
+  series    = {LNCS}, volume = {2162}, pages = {251--261},
+  publisher = {Springer}, year = {2001},
+}
+
+@inproceedings{chari2002,
+  author    = {Suresh Chari and Josyula R. Rao and Pankaj Rohatgi},
+  title     = {Template Attacks},
+  booktitle = {Cryptographic Hardware and Embedded Systems --- CHES 2002},
+  series    = {LNCS}, volume = {2523}, pages = {13--28},
+  publisher = {Springer}, year = {2002},
+}
+
+@inproceedings{brier2004,
+  author    = {Éric Brier and Christophe Clavier and Francis Olivier},
+  title     = {Correlation Power Analysis with a Leakage Model},
+  booktitle = {Cryptographic Hardware and Embedded Systems --- CHES 2004},
+  series    = {LNCS}, volume = {3156}, pages = {16--29},
+  publisher = {Springer}, year = {2004},
+}
+
+% ---------- Les trois travaux fondateurs de l'équipe ----------
+@article{dragoi2025,
+  author  = {Vlad-Florin Drăgoi and Brice Colombier and Nicolas Vallet
+             and Pierre-Louis Cayrel and Vincent Grosso},
+  title   = {Full Key-Recovery Cubic-Time Template Attack on
+             {Classic McEliece} Decapsulation},
+  journal = {IACR Transactions on Cryptographic Hardware and
+             Embedded Systems},
+  volume  = {2025}, number = {1}, year = {2025},
+  note    = {ePrint 2024/1694},
+  url     = {https://eprint.iacr.org/2024/1694},
+}
+
+@article{vallet2025,
+  author  = {Nicolas Vallet and Pierre-Louis Cayrel and Brice Colombier
+             and Vlad-Florin Drăgoi and Vincent Grosso},
+  title   = {Optimizing Key Recovery in {Classic McEliece}: Advanced
+             Error Correction for Noisy Side-Channel Measurements},
+  journal = {IACR Communications in Cryptology},
+  volume  = {2}, number = {2}, year = {2025},
+  doi     = {10.62056/ahmpgyl7s},
+  url     = {https://cic.iacr.org/p/2/2/26},
+}
+
+@InProceedings{bulois2025,
+author="Bulois, Micha{\"e}l
+and Cayrel, Pierre-Louis
+and Dr{\u{a}}goi, Vlad-Florin
+and Grosso, Vincent",
+editor="Boura, Christina
+and Mashatan, Atefeh
+and Miri, Ali",
+title="Algebraic Key-Recovery Side-Channel Attack on Classic McEliece",
+booktitle="Selected Areas in Cryptography -- SAC 2025",
+year="2026",
+publisher="Springer Nature Switzerland",
+address="Cham",
+pages="539--566",
+abstract="The ongoing standardization of post-quantum cryptography (PQC) by NIST has renewed attention to code-based cryptosystems, notably Classic McEliece, due to their long-standing resistance to cryptanalysis and strong security against quantum adversaries.",
+isbn="978-3-032-10536-3",
+doi={10.1007/978-3-032-10536-3_20}
+}
+
+
+
+@article{heuser2014,
+  author = {Heuser, Annelie and Kasper, Mike and Stumpf, Florian},
+  title = {A New Side-Channel Attack on RSA Prime Generation},
+  journal = {Cryptographic Hardware and Embedded Systems -- CHES 2014},
+  year = {2014},
+  pages = {273--290},
+  publisher = {Springer},
+  doi = {10.1007/978-3-662-44709-3_15}
+}
+
+%quantum error correcting 
+@article{Acharya2025SurfaceCode,
+  author  = {Acharya, Rajeev and Aghababaie-Beni, Laleh and Aleiner, Igor and Andersen, Trond I. and Ansmann, Markus and Arute, Frank and Arya, Kunal and Asfaw, Abraham and Astrakhantsev, Nikita and Atalaya, Juan and Babbush, Ryan and Bacon, Dave and Ballard, Brian and Bardin, Joseph C. and Bausch, Johannes and Bengtsson, Andreas and Bilmes, Alexander and Blackwell, Sam and Boixo, Sergio and Bortoli, Gina and Bourassa, Alexandre and Bovaird, Jenna and Brill, Leon and Broughton, Michael and Browne, David A. and others},
+  title   = {Quantum error correction below the surface code threshold},
+  journal = {Nature},
+  year    = {2025},
+  volume  = {638},
+  pages   = {920--926},
+  doi     = {10.1038/s41586-024-08449-y}
+}
+
+@article{Brock2025Qudits,
+  author  = {Brock, Benjamin L. and Singh, Shraddha and Eickbusch, Alec and Sivak, Volodymyr V. and Ding, Andy Z. and Frunzio, Luigi and Girvin, Steven M. and Devoret, Michel H.},
+  title   = {Quantum error correction of qudits beyond break-even},
+  journal = {Nature},
+  year    = {2025},
+  volume  = {641},
+  number  = {8063},
+  pages   = {612--618},
+  doi     = {10.1038/s41586-025-08899-y}
+}
+
+@article{Williamson2026Gauging,
+  author  = {Williamson, Dominic J. and Yoder, Theodore J.},
+  title   = {Low-overhead fault-tolerant quantum computation by gauging logical operators},
+  journal = {Nature Physics},
+  year    = {2026},
+  volume  = {22},
+  number  = {4},
+  pages   = {598--603},
+  doi     = {10.1038/s41567-026-03220-8}
+}
+
+@inproceedings{DBLP:conf/esmart/QuisquaterS01,
+  author       = {Jean{-}Jacques Quisquater and
+                  David Samyde},
+  title        = {ElectroMagnetic Analysis {(EMA):} Measures and Counter-Measures for
+                  Smart Cards},
+  booktitle    = {Smart Card Programming and Security, International Conference on Research
+                  in Smart Cards, E-smart 2001, Cannes, France, September 19-21, 2001,
+                  Proceedings},
+  pages        = {200--210},
+  year         = {2001},
+  crossref     = {DBLP:conf/esmart/2001},
+  url          = {https://doi.org/10.1007/3-540-45418-7\_17},
+  doi          = {10.1007/3-540-45418-7\_17},
+  timestamp    = {Sun, 02 Jun 2019 21:26:32 +0200},
+  biburl       = {https://dblp.org/rec/conf/esmart/QuisquaterS01.bib},
+  bibsource    = {dblp computer science bibliography, https://dblp.org}
+}
+@proceedings{DBLP:conf/esmart/2001,
+  editor       = {Isabelle Attali and
+                  Thomas P. Jensen},
+  title        = {Smart Card Programming and Security, International Conference on Research
+                  in Smart Cards, E-smart 2001, Cannes, France, September 19-21, 2001,
+                  Proceedings},
+  series       = {Lecture Notes in Computer Science},
+  volume       = {2140},
+  publisher    = {Springer},
+  year         = {2001},
+  url          = {https://doi.org/10.1007/3-540-45418-7},
+  doi          = {10.1007/3-540-45418-7},
+  isbn         = {3-540-42610-8},
+  timestamp    = {Mon, 23 Nov 2026 16:28:02 +0100},
+  biburl       = {https://dblp.org/rec/conf/esmart/2001.bib},
+  bibsource    = {dblp computer science bibliography, https://dblp.org}
+}
+
+@inproceedings{DBLP:conf/crypto/KocherJJ99,
+  author       = {Paul C. Kocher and
+                  Joshua Jaffe and
+                  Benjamin Jun},
+  title        = {Differential Power Analysis},
+  booktitle    = {Advances in Cryptology - {CRYPTO} '99, 19th Annual International Cryptology
+                  Conference, Santa Barbara, California, USA, August 15-19, 1999, Proceedings},
+  pages        = {388--397},
+  year         = {1999},
+  crossref     = {DBLP:conf/crypto/1999},
+  url          = {https://doi.org/10.1007/3-540-48405-1\_25},
+  doi          = {10.1007/3-540-48405-1\_25},
+  timestamp    = {Tue, 14 May 2019 10:00:48 +0200},
+  biburl       = {https://dblp.org/rec/conf/crypto/KocherJJ99.bib},
+  bibsource    = {dblp computer science bibliography, https://dblp.org}
+}
+@proceedings{DBLP:conf/crypto/1999,
+  editor       = {Michael J. Wiener},
+  title        = {Advances in Cryptology - {CRYPTO} '99, 19th Annual International Cryptology
+                  Conference, Santa Barbara, California, USA, August 15-19, 1999, Proceedings},
+  series       = {Lecture Notes in Computer Science},
+  volume       = {1666},
+  publisher    = {Springer},
+  year         = {1999},
+  url          = {https://doi.org/10.1007/3-540-48405-1},
+  doi          = {10.1007/3-540-48405-1},
+  isbn         = {3-540-66347-9},
+  timestamp    = {Mon, 23 Nov 2026 16:29:12 +0100},
+  biburl       = {https://dblp.org/rec/conf/crypto/1999.bib},
+  bibsource    = {dblp computer science bibliography, https://dblp.org}
+}
+
+@inproceedings{DBLP:conf/crypto/Miller85,
+  author       = {Victor S. Miller},
+  title        = {Use of Elliptic Curves in Cryptography},
+  booktitle    = {Advances in Cryptology - {CRYPTO} '85, Santa Barbara, California,
+                  USA, August 18-22, 1985, Proceedings},
+  pages        = {417--426},
+  year         = {1985},
+  crossref     = {DBLP:conf/crypto/1985},
+  url          = {https://doi.org/10.1007/3-540-39799-X\_31},
+  doi          = {10.1007/3-540-39799-X\_31},
+  timestamp    = {Sun, 06 Oct 2024 20:58:52 +0200},
+  biburl       = {https://dblp.org/rec/conf/crypto/Miller85.bib},
+  bibsource    = {dblp computer science bibliography, https://dblp.org}
+}
+@proceedings{DBLP:conf/crypto/1985,
+  editor       = {Hugh C. Williams},
+  title        = {Advances in Cryptology - {CRYPTO} '85, Santa Barbara, California,
+                  USA, August 18-22, 1985, Proceedings},
+  series       = {Lecture Notes in Computer Science},
+  volume       = {218},
+  publisher    = {Springer},
+  year         = {1986},
+  url          = {https://doi.org/10.1007/3-540-39799-X},
+  doi          = {10.1007/3-540-39799-X},
+  isbn         = {3-540-16463-4},
+  timestamp    = {Tue, 24 Nov 2026 19:03:39 +0100},
+  biburl       = {https://dblp.org/rec/conf/crypto/1985.bib},
+  bibsource    = {dblp computer science bibliography, https://dblp.org}
+}
+
+@article{DBLP:journals/cacm/RivestSA78,
+  author       = {Ronald L. Rivest and
+                  Adi Shamir and
+                  Leonard M. Adleman},
+  title        = {A Method for Obtaining Digital Signatures and Public-Key Cryptosystems},
+  journal      = {Commun. {ACM}},
+  volume       = {21},
+  number       = {2},
+  pages        = {120--126},
+  year         = {1978},
+  url          = {https://doi.org/10.1145/359340.359342},
+  doi          = {10.1145/359340.359342},
+  biburl       = {https://dblp.org/rec/journals/cacm/RivestSA78.bib},
+  bibsource    = {dblp computer science bibliography, https://dblp.org}
+}
+
+@InProceedings{conf/ches/HeuserRG14,
+  author    = {Heuser, Annelie and Rioul, Olivier and Guilley, Sylvain},
+  editor    = {Batina, Lejla and Robshaw, Matthew},
+  title     = {Good Is Not Good Enough: Deriving Optimal Distinguishers from Communication Theory},
+  booktitle = {Cryptographic Hardware and Embedded Systems -- CHES 2014},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {8731},
+  pages     = {55--74},
+  publisher = {Springer},
+  year      = {2014}
+}

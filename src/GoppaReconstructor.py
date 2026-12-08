@@ -8,6 +8,31 @@ import numpy as np
 import galois
 
 
+def dedupe_by_alpha(alphas, betas, positions, scores=None):
+    """Keep one estimate per distinct abscissa alpha: the one with the highest
+    score, ties broken by the smallest position index (Section 6.1).
+    Original public-column indices are preserved in `positions`.
+
+    Returns (alphas, betas, positions, scores) restricted to the kept entries,
+    in increasing position order.
+    """
+    alphas = np.asarray(alphas, dtype=np.int64)
+    betas = np.asarray(betas, dtype=np.int64)
+    positions = np.asarray(positions, dtype=np.int64)
+    if scores is None:
+        scores = np.zeros(len(alphas))
+    scores = np.asarray(scores, dtype=np.float64)
+    order = np.lexsort((positions, -scores))     # score desc, then position asc
+    seen, keep = set(), []
+    for idx in order:
+        a = int(alphas[idx])
+        if a not in seen:
+            seen.add(a)
+            keep.append(idx)
+    keep = np.sort(np.array(keep, dtype=np.int64))
+    return alphas[keep], betas[keep], positions[keep], scores[keep]
+
+
 class GoppaAttack:
     """Full algebraic reconstruction of the Goppa secret key (G, L)
     from pairs (alpha_i, beta_i) recovered by the FFT side-channel decoder.
@@ -191,7 +216,10 @@ class GoppaAttack:
             return None
         if G_hat.coeffs[0] != GF(1):
             return None
-        
+        # A Classic McEliece Goppa polynomial is monic irreducible.
+        if not G_hat.is_irreducible():
+            return None
+
         self.G_hat = G_hat
         return G_hat
     
@@ -199,69 +227,92 @@ class GoppaAttack:
     #               STEP 2 : Support reconstruction L
     # =====================================================================
     
-    def reconstruct_L(self, G, alphas, positions):
-        """Reconstruct the full Goppa support L from G, H_pub and CORRECT pairs only.
-        
-        IMPORTANT : This function ASSUMES all (alphas[k], positions[k]) are correct,
-        i.e. that alpha_{positions[k]} = alphas[k] in the true support L.
-        
+    def reconstruct_L(self, G, alphas, positions, diagnostics=None):
+        """Table-free support reconstruction (Algorithm 6 of the paper).
+
+        ASSUMES the pairs (alphas[k], positions[k]) are correct, i.e.
+        alpha_{positions[k]} = alphas[k] in the true support L.
+
+        Selects mt independent PUBLIC columns H_pub[:, J] (as in the paper),
+        forms M = M_J (H_pub[:, J])^{-1} and H_hat = M H_pub, then reads each
+        alpha_j from the first two field blocks of H_hat[:, j] and checks the
+        whole column against Phi_g(alpha_j). No lookup table is used.
+
+        Args:
+            diagnostics (dict or None): if given, filled with the ranks and the
+                first failed check, for the analysis of Remark 11.
+
         Returns:
             L_hat (np.ndarray of shape (n,), dtype int64), or None on failure.
         """
         GF = self.GF2m
-        n = self.n
-        mt = self.mt
+        n, mt, m, t = self.n, self.mt, self.m, self.t
         H_pub = self.H_pub
-        
+
         r = len(alphas)
         if r < mt:
             raise ValueError(
-                f"Not enough pairs: r = {r}, need r ≥ mt = {mt} to reconstruct L."
+                f"Not enough pairs: r = {r}, need r >= mt = {mt} to reconstruct L."
             )
         if len(positions) != r:
             raise ValueError(
                 f"alphas and positions must have the same length: {r} vs {len(positions)}."
             )
-        
-        # === STEP 1 : Precompute lookup table T_G ===
-        lookup_TG = self._build_lookup_TG(G)
-        
-        # === STEP 2 : Build the candidate matrix M̃ ===
-        alpha_gf = GF(alphas.astype(int).tolist())
-        M_tilde = self._build_phi_G_matrix(G, alpha_gf)
-        
-        # === STEP 3 : Find mt independent columns ===
-        J_local = self._find_independent_columns(M_tilde, mt)
+
+        # === STEP 1 : mt independent PUBLIC columns (pivot H_pub[:, I]) ===
+        H_pub_I = H_pub[:, positions]
+        if diagnostics is not None:
+            diagnostics['n_clean'] = int(r)
+            diagnostics['rank_Hpub_I'] = self._rank_gf2(H_pub_I)
+        J_local = self._find_independent_columns(H_pub_I, mt)
         if J_local is None or len(J_local) < mt:
+            if diagnostics is not None:
+                diagnostics['fail'] = 'rank(H_pub[:, I]) < mt'
             return None
-        
+
         J_global = positions[J_local]
-        
-        # === STEP 4 : Compute M = M_J · H_pub[:, J_global]^{-1} ===
-        M_J = M_tilde[:, J_local]
+
+        # === STEP 2 : M = M_J (H_pub[:, J])^{-1}, H_hat = M H_pub ===
+        alpha_J = GF(alphas[J_local].astype(int).tolist())
+        M_J = self._build_phi_G_matrix(G, alpha_J)          # (mt, mt)
         H_pub_J = H_pub[:, J_global]
-        
         try:
             H_pub_J_inv = np.linalg.inv(H_pub_J)
         except np.linalg.LinAlgError:
+            if diagnostics is not None:
+                diagnostics['fail'] = 'H_pub[:, J] singular'
             return None
-        
         M = M_J @ H_pub_J_inv
-        
-        # === STEP 5 + STEP 6 : Recover H[:, j] and α_j for each j ===
-        L_hat = np.zeros(n, dtype=np.int64)
-        H_full = M @ H_pub
-        
-        for j in range(n):
-            col = np.array(H_full[:, j], dtype=int)
-            key = col.tobytes()
-            if key not in lookup_TG:
-                return None
-            L_hat[j] = lookup_TG[key]
-        
-        if len(set(L_hat.tolist())) != n:
+        H_full = M @ H_pub                                  # (mt, n)
+
+        # === STEP 3 : table-free column read and full check ===
+        # each column (mt,) -> t blocks of m bits -> t field elements c_0..c_{t-1}
+        cols = np.array(H_full, dtype=int).T.reshape(n, t, m)   # (n, t, m)
+        C = GF.Vector(cols)                                     # (n, t), C[:,r]=alpha^r g(alpha)^{-1}
+        c0 = C[:, 0]
+        if np.any(c0 == GF(0)):
+            if diagnostics is not None:
+                diagnostics['fail'] = 'c0 == 0 in some column'
             return None
-        
+        alpha_hat = C[:, 1] / c0
+        # consistency with g : g(alpha_hat) * c0 == 1
+        if not np.all(G(alpha_hat) * c0 == GF(1)):
+            if diagnostics is not None:
+                diagnostics['fail'] = 'g(alpha_hat) c0 != 1'
+            return None
+        # geometric progression : c_r == alpha_hat * c_{r-1}
+        for rr in range(2, t):
+            if not np.all(C[:, rr] == alpha_hat * C[:, rr - 1]):
+                if diagnostics is not None:
+                    diagnostics['fail'] = f'geometric check failed at r={rr}'
+                return None
+
+        L_hat = np.array(alpha_hat, dtype=np.int64)
+        if len(set(L_hat.tolist())) != n:
+            if diagnostics is not None:
+                diagnostics['fail'] = 'alpha_hat not pairwise distinct'
+            return None
+
         self.L_hat = L_hat
         return L_hat
     
@@ -270,7 +321,7 @@ class GoppaAttack:
     # =====================================================================
     
     def full_attack(self, alphas, betas, positions, e_max=None, r_for_G=None,
-                    verbose=True):
+                    verbose=True, scores=None, diagnostics=None):
         """Run the complete attack: reconstruct G, filter errors, reconstruct L.
         
         Pipeline:
@@ -290,8 +341,14 @@ class GoppaAttack:
             (G_hat, L_hat) or (None, None) on failure.
         """
         GF = self.GF2m
+
+        # --- [0] Resolve duplicate abscissae (Section 6.1) ---
+        alphas, betas, positions, scores = dedupe_by_alpha(
+            alphas, betas, positions, scores)
         r_total = len(alphas)
-        
+        if diagnostics is not None:
+            diagnostics['n_pairs'] = int(r_total)
+
         # --- [1] Reconstruct G on a small subset ---
         if r_for_G is None:
             r_for_G = min(2 * self.t + 60, r_total)
@@ -301,9 +358,9 @@ class GoppaAttack:
         betas_G = betas[:r_for_G]
         
         if e_max is None:
-            e_max = (r_for_G - self.t) // 2
-        # Make sure e_max is feasible for this subset
-        e_max = min(e_max, (r_for_G - self.t) // 2)
+            e_max = (r_for_G - self.t - 1) // 2
+        # Make sure e_max is feasible: reconstruct_G needs r >= t + 2*e_max + 1
+        e_max = min(e_max, (r_for_G - self.t - 1) // 2)
         
         if verbose:
             print(f"  [full_attack] reconstruct_G : r={r_for_G}, e_max={e_max}")
@@ -356,10 +413,13 @@ class GoppaAttack:
             return G_hat, None
         
         # --- [3] Reconstruct L on clean pairs ---
-        L_hat = self.reconstruct_L(G_hat, alphas_clean, positions_clean)
+        L_hat = self.reconstruct_L(G_hat, alphas_clean, positions_clean,
+                                   diagnostics=diagnostics)
         if L_hat is None and verbose:
             print(f"  [full_attack] reconstruct_L FAILED")
-        
+            if diagnostics is not None:
+                print(f"  [full_attack] diagnostics: {diagnostics}")
+
         return G_hat, L_hat
     
     # =====================================================================
@@ -469,20 +529,27 @@ class GoppaAttack:
             return None
         return np.array(pivot_cols, dtype=np.int64)
     
-    def _build_lookup_TG(self, G):
-        GF = self.GF2m
-        all_elements = GF.elements
-        
-        G_vals = G(all_elements)
-        mask = (G_vals != GF(0))
-        valid_alphas = all_elements[mask]
-        
-        M = self._build_phi_G_matrix(G, valid_alphas)
-        M_int = np.array(M, dtype=int)
-        
-        #I construct a dictionary 
-        lookup = {}
-        for k, alpha in enumerate(valid_alphas):
-            key = M_int[:, k].tobytes()# Array into a hashable bytes string
-            lookup[key] = int(alpha)
-        return lookup
+    def _rank_gf2(self, A):
+        """Rank over F_2 of a binary matrix, by Gaussian elimination.
+        Used for the diagnostics of Remark 11."""
+        GF2 = self.GF2
+        M = A.copy()
+        rows, cols = M.shape
+        rank = 0
+        for col in range(cols):
+            piv = None
+            for r in range(rank, rows):
+                if M[r, col] != GF2(0):
+                    piv = r
+                    break
+            if piv is None:
+                continue
+            if piv != rank:
+                M[[rank, piv]] = M[[piv, rank]]
+            for r in range(rows):
+                if r != rank and M[r, col] != GF2(0):
+                    M[r] = M[r] - M[rank]
+            rank += 1
+            if rank == rows:
+                break
+        return rank

@@ -1,0 +1,1473 @@
+\documentclass[runningheads]{llncs}
+
+\newif\ifsubmission
+%\submissiontrue %<-- True: Anonymous(submission); false: draft
+\submissionfalse
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,amssymb,amsfonts,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\crefname{conjecture}{conjecture}{conjectures}
+\Crefname{conjecture}{Conjecture}{Conjectures}
+\makeatletter
+\providecommand{\theHALG@line}{}
+\renewcommand{\theHALG@line}{\thealgorithm.\arabic{ALG@line}}
+\makeatother
+\usepackage{xcolor}
+\IfFileExists{dsfont.sty}{\usepackage{dsfont}}{\let\mathds\mathbf}
+\usepackage{microtype}
+\IfFileExists{siunitx.sty}{\usepackage{siunitx}}{}
+\IfFileExists{multirow.sty}{\usepackage{multirow}}{}
+% Set \reviewmarkupfalse for blue text in black and to suppress red notes.
+\newif\ifreviewmarkup
+\reviewmarkuptrue
+\newcommand{\rev}[1]{\ifreviewmarkup\textcolor{blue}{#1}\else#1\fi}
+\newenvironment{revision}{\begingroup\ifreviewmarkup\color{blue}\fi}{\endgroup}
+\newcommand{\experimentnote}[1]{\ifreviewmarkup\par\begingroup\color{red}\small
+\noindent\textbf{Revision} #1\par\endgroup\fi}
+\usepackage{array,tabularx}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\C}{\mathbb{C}}
+\DeclareMathOperator{\wt}{wt}
+\DeclareMathOperator{\DFT}{DFT}
+\DeclareMathOperator{\IDFT}{IDFT}
+\DeclareMathOperator{\Stab}{Stab}
+\DeclareMathOperator{\Aff}{Aff}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\newcommand{\Hpub}{H_{\mathrm{pub}}}
+\newcommand{\Hpriv}{H_{\mathrm{priv},g^2}}
+
+% \ifsubmission
+%   \newcommand{\todo}[1]{}%
+%   \newcommand{\VD}[1]{}%
+%   \newcommand{\vg}[1]{}%
+%   \newcommand{\bc}[1]{}%
+%   \newcommand{\plc}[1]{}%
+%   \newcommand{\mb}[1]{}%
+%   \hypersetup{pdfauthor={},pdftitle={},pdfsubject={},pdfkeywords={}}
+% \else
+  \newcommand{\AS}[1]{\textcolor{red}{[Adya: #1]}}%
+  \newcommand{\VD}[1]{\textcolor{blue!90}{ [VD: #1]}}%
+  \newcommand{\vg}[1]{\textcolor{green!90}{ [VG: #1]}}%
+  \newcommand{\bc}[1]{\textcolor{red!90}{ [BC: #1]}}%
+  \newcommand{\plc}[1]{\textcolor{orange!90}{ [PLC: #1]}}%
+  \newcommand{\mb}[1]{\textcolor{purple!90}{ [MB: #1]}}%
+% \fi
+
+\hypersetup{hypertexnames=false}
+\setlength{\emergencystretch}{1em}
+\begin{document}
+\title{A Side-Channel Attack on Classic McEliece via Gaussian Maximum-Likelihood             Decoding and FFT-Based Key Recovery}
+\titlerunning{SCA on Classic McEliece via Gaussian ML Decoding and FFT}
+
+\ifsubmission
+  \author{Anonymous submission}
+  \institute{}
+\else
+    \author{Adya Sarr\inst{1,2,3} \and Micha\"el Bulois\inst{2} \and
+            Pierre-Louis Cayrel\inst{1} \and Brice Colombier\inst{1} \and 
+            Vlad-Florin Dr\u{a}goi\inst{4} \and Vincent Grosso\inst{1}}
+  \authorrunning{A. Sarr et al.}
+  \institute{Laboratoire Hubert Curien, UMR CNRS 5516,
+             Universit\'e Jean Monnet, Saint-\'Etienne, France
+             \and Institut Camille Jordan, UMR CNRS 5208, France
+             \and Universit\'e Paris Cit\'e (M2 MIC)
+             \and Universit\'e Aurel Vlaicu, Arad, Romania; \\
+             National University of Science and Technology POLITEHNICA Bucharest, Bucharest, Romania
+             \email{sarradya2@gmail.com}}
+\fi
+
+\maketitle
+
+
+\begin{abstract}
+
+    We study secret-key recovery from noisy Hamming-weight leakage during Classic McEliece decapsulation. Building on attacks that exploit the weights of the values $\alpha^j\beta$, where $\alpha$ is a support element and $\beta=g(\alpha)^{-2}\neq 0$, we model the observations by additive independent Gaussian noise and derive the corresponding maximum-likelihood score.
+
+    For pairs with primitive $\alpha$ and sufficiently long sequences, we characterize identifiability by the triviality of the affine stabilizer of the Hamming-weight function. This criterion contains the primitive-defining-polynomial condition of prior work~\cite{bulois2025} when $m\geq 3$, and, by exhaustive enumeration, also holds for the non-primitive field polynomial of \texttt{mceliece348864}. Conversely, we exhibit a degree-twelve cyclotomic representation in which a scaled Frobenius map yields twelve distinct pairs with identical leakage at every length; from length $24$ on, these are exactly the ambiguity classes.
+
+    We express the maximum-likelihood score using circular correlations. This gives an FFT-based search over all nonzero pairs with arithmetic cost $\mathcal{O}(p^2\log p)$ per observed position, instead of $\mathcal{O}(p^2\ell)$ for direct evaluation, where $p=2^m-1$ and $\ell$ is the sequence length. Processing candidate exponents successively requires $\mathcal{O}(p)$ working numerical entries without storing all candidate profiles. We combine this search with polynomial reconstruction by interpolation with errors and support recovery from reconstructed parity-check columns.
+
+    In simulations, the full secret key of \texttt{mceliece348864} and \texttt{mceliece6688128} is recovered in single runs up to $\sigma=2.5$ and $\sigma=3.5$, respectively. Validation on traces measured on a real device remains open.
+
+    \keywords{Side-channel analysis \and Classic McEliece \and
+                Post-quantum cryptography \and Goppa codes \and Fast Fourier transform \and Maximum likelihood \and Identifiability \and Key recovery}
+\end{abstract}
+
+\section{Introduction}
+    \label{sec:intro}
+
+     All the Internet traffic's security stands on a key technology, namely Transport Layer Security (TLS). The actual standard is TLS 1.3 and it serves as the cryptographic layer ensuring confidentiality, integrity, and authenticity across billions of daily connections. While TLS 1.3 significantly strengthened protocol security implementing forward secrecy, its security guarantees rely on classical asymmetric algorithms such as Elliptic Curve Diffie-Hellman~\cite{DBLP:conf/crypto/Miller85} and RSA~\cite{DBLP:journals/cacm/RivestSA78}. The hardness of these schemes relies on the integer factorization and discrete logarithm problems. The rapid advancement of fault-tolerant quantum computing, especially of quantum error-correcting codes \cite{Acharya2025SurfaceCode,Brock2025Qudits,Williamson2026Gauging}, poses an existential threat to these foundations via Shor’s algorithm \cite{shor1997}. Indeed, it was theoretically proven that Shor's algorithm can solve both problems in polynomial time. And this is not only a future concern since adversaries are already actively executing ``Harvest Now, Decrypt Later'' attacks. Indeed, intercepting and storing encrypted TLS traffic today with the intent of decrypting sensitive, long-lived data once cryptographically relevant quantum computers become available is a fact.
+        
+    To mitigate this threat, the cryptographic community led by NIST’s Post-Quantum Cryptography (PQC) standardization process, by the IETF and by ISO, has accelerated the transition toward quantum-resistant protocols. Integrating post-quantum primitives such as ML-KEM (formerly CRYSTALS-Kyber) and ML-DSA (formerly CRYSTALS-Dilithium) into TLS 1.3 introduces substantial engineering challenges, including significantly larger key and signature sizes, increased handshake latency, packet fragmentation, and backward-compatibility constraints. The same challenges appear in the case of code-based solutions, more exactly for \textit{Classic McEliece} \cite{mceliece_iso_2026} (standardized by ISO) and HQC \cite{hqc2025} (selected for standardization by NIST). 
+    
+
+    \textit{Classic McEliece} is a key-encapsulation mechanism derived from McEliece's 1978 proposal~\cite{mceliece1978} and was standardized in ISO/IEC 18033-2:2006/Amd~2:2026~\cite{mceliece_iso_2026}. Its security is based on the hardness of the general syndrome decoding problem (SDP). SDP is NP-complete in the worst case~\cite{berlekamp1978}. For Classic McEliece, security also depends on the chosen parameters and on the difficulty of exploiting the binary Goppa structure of the public code. Let us briefly describe the scheme. To generate a Goppa code we need the following: $g\in\F_{2^m}[z]$ the secret monic irreducible Goppa polynomial of degree $t$, and $\mathcal{L}=(\alpha_0,\dots,\alpha_{n-1})$ the secret ordered support. A parity-check matrix for the Goppa code is a Vandermonde-type matrix with column vectors $h_i=(g(\alpha_i)^{-1},\alpha_i g(\alpha_i)^{-1},\dots,\alpha_i^{t-1}g(\alpha_i)^{-1})^T$ for $0\leq i \leq n-1.$ The matrix is expanded into the base field $\F_2$ and then put into systematic form, which yields the public key.
+    
+    Our main interest is the syndrome computation, which occurs twice. First, during encapsulation, one samples a vector $e\in\F_2^n$ of Hamming weight $t$ and computes the ciphertext $c=\Hpub\,e^{T}$, where $\Hpub$ is the public parity-check matrix; $c$ is the syndrome of $e$ with respect to $\Hpub$ and involves only public data. Second, during decapsulation, a private parity-check matrix $\Hpriv$, built in the same Vandermonde form from $g^2$ and $\mathcal{L}$, multiplies the vector $(c,0,\dots,0)$.
+    
+    The syndrome computation, a matrix-vector multiplication, is therefore a natural target. The targeted decapsulation implementation processes secret field elements ($\alpha_i$ and $g(\alpha_i)$), and its power consumption or electromagnetic emanation may reveal information about their representation via side channels~\cite{DBLP:conf/crypto/KocherJJ99,DBLP:conf/esmart/QuisquaterS01}. The syndrome routine studied in recent attacks on the decapsulation process leads to the following sequence of values:
+    \[
+      \alpha_i^{\,j}\beta_i,\qquad \beta_i=g(\alpha_i)^{-2},
+      \qquad 0\leq j<2t.
+    \]
+    
+    Prior studies as well as our work analyze observations of the coordinate weights of these values. The coordinate basis matters because a change of basis can change the Hamming weight. It is already known that recovering enough correctly indexed pairs can determine $g$ and $\mathcal{L}$ through polynomial reconstruction and linear algebra~\cite{dragoi2025,vallet2025}. 
+    
+    \paragraph{Related work.}
+    The works below all target the syndrome computation during decapsulation, that is, the matrix-vector multiplication that manipulates the secret values $\alpha_i$. The starting point was the work of Dr\u{a}goi et al.~\cite{dragoi2025}, who mounted a template attack on a microcontroller that provides Hamming-weight estimates of the elements $\alpha_i^j g(\alpha_i)^{-2}$ for $0\leq j\leq 2t-1$ and $0\leq i\leq n-1$. We call these estimates the matrix of weights. Each pair is recovered by lookup in a precomputed table indexed by weight lists, and the key is then recovered in cubic time. Their method relies on the following conjecture.
+    
+    \begin{conjecture}[\cite{dragoi2025}]
+        \label{conj:HW}
+            For almost all degree-$m$ monic irreducible polynomials $\pi \in \F_2[X]$, the extension $\F_{2^m}$ defined by $\pi$ is such that almost all $(\alpha, \beta) \in \F_{2^m}^\times \times \F_{2^m}^\times$ can be uniquely determined from the matrix of weights, for sufficiently large $t$.
+    \end{conjecture}
+    
+    Vallet et al.~\cite{vallet2025} assumed that each classified weight is off
+    by at most $\pm1$, related Gaussian variation to the probability of a larger error, and gave a maximum-likelihood decoder for this bounded model, which compares each observation with the full collection of $(2^m-1)^2$ weight lists. They also used the recovered $g$ to restrict the search to pairs $(\alpha,g(\alpha)^{-2})$, so that fewer correct lists are needed. Bulois et al.~\cite{bulois2025} used the parity of the weights to obtain linear recurrences, together with integer weights to separate candidates, and proved that full sequences with primitive $\alpha$ admit no collision when the defining polynomial $\pi$ is primitive. 
+    
+    These results leave room to study finite-length weight sequences, their dependence on the coordinate basis, and likelihood scores for real-valued observations; this is the scope of this article. We keep real-valued samples instead of taking an integer-weight decision, and we distinguish uniqueness among primitive candidates from recovery over all support elements. For each selected position $i$, we assume that $2t$ observations are given, normalized to Hamming-weight units, with independent Gaussian errors of common variance. We simulate these observations directly.
+    
+    Our contributions can be summarized as follows.
+    
+    \paragraph{Contributions.}
+        \emph{Identifiability.} We express the question of Dr\u{a}goi et al.~\cite{dragoi2025} through the affine monoid acting on the weight function $f_\pi(k)=\wt(\gamma^k)$ on $\Z/p\Z$, where $\gamma$ generates $\F_{2^m}^\times$. For a reference pair with primitive $\alpha$ and sequences of length at least $\ell_0(\pi)$, the pair is determined by its weights among all nonzero pairs if and only if the affine stabilizer of $f_\pi$ is trivial (\cref{thm:identifiability}). No assumption is made on $\pi$. This settles the conjecture for primitive $\alpha$ by reducing it to a property of $\pi$ that can be checked by computation; identifiability for non-primitive $\alpha$ (more than half of the nonzero elements when $m=12$) and the ``almost all $\pi$'' statement remain open. A primitive $\pi$ gives a trivial stabilizer when $m\geq 3$ (\cref{prop:prim_implies_c3}), $m=2$ being a genuine exception (\cref{ex:m2}); the stabilizer is also trivial for the non-primitive polynomial of \texttt{mceliece348864}, so the theorem applies there while the primitivity criterion of~\cite{bulois2025} does not. A finite-prefix lemma bounds the competitors once the sequence has length $2m$ (\cref{lem:finite-prefix,cor:prefix-domain}). Conversely, for the cyclotomic polynomial $\Phi_{13}$ ($m=12$), a scaled Frobenius map makes twelve distinct pairs share their weights at every length, and these are exactly the ambiguity classes from length $24$ on (\cref{cor:cyclotomic_collisions,cor:exact-cyclotomic}).
+        
+    
+        \emph{Gaussian maximum likelihood and FFT.} We derive the maximum-likelihood score for real-valued observations with Gaussian noise, whereas prior work~\cite{vallet2025,bulois2025} decodes rounded weights under a bounded $\pm1$ error model, which rounding recovers at small noise. Through the discrete logarithm, the score becomes a circular correlation, so an FFT gives the scores of all $\beta$ at once for each candidate $\alpha$. The cost is $\mathcal{O}(p^2\log p)$ per position, with $p=2^m-1$, instead of $\mathcal{O}(p^2\ell)$ for direct evaluation, with $\ell=2t$ and $\mathcal{O}(p)$ working memory and no precomputed table of weight profiles.
+    
+        \emph{Key reconstruction.} We recover $g$ by interpolation with errors~\cite{bernstein2024}, and the support $\mathcal{L}$ by a change of basis on the public key, reading each $\alpha_j$ as the quotient of the first two field blocks of its column, as in~\cite{dragoi2025}. We state the hypotheses under which this returns the true support (\cref{prop:support}) and check every reconstructed column in full. In simulation, the full key of \texttt{mceliece348864} and \texttt{mceliece6688128} is recovered in the reported runs (\cref{sec:experiments}).
+    
+    \paragraph{Outline.}
+        \Cref{sec:preliminaries} recalls the necessary background. \Cref{sec:model} introduces the acquisition model and the maximum-likelihood score. \Cref{sec:identifiability} states and proves the identifiability theorem. \Cref{sec:fft} develops the FFT acceleration and its complexity. \Cref{sec:recovery} details the reconstruction of $g$ and $\mathcal{L}$. \Cref{sec:experiments} reports the experiments, and \cref{sec:conclusion} concludes the article.
+
+
+\section{Preliminaries}
+    \label{sec:preliminaries}
+
+    \subsection*{Notation}
+        We use the following conventions. Matrices are uppercase Latin ($H,T,S,M$); sets and codes are calligraphic ($\mathcal A$, $\Gamma$), except index sets, which are uppercase Latin ($E,I,J$). Integers and vectors are lowercase Latin: the extension degree $m$, the error-correction capability $t$, the code length $n$, the leakage-sequence length $\ell:=2t$, and the order $p:=2^m-1$ of the multiplicative group, which is in general not prime. Elements of $\F_{2^m}$ are lowercase Greek ($\alpha,\beta,\gamma$), with $\gamma$ a fixed primitive element. Other Greek letters keep their usual analytic meaning: $\sigma$ is the noise level, $\varepsilon$ a noise sample, $\omega$ a root of unity, $\varphi$ Euler's totient and $\rho$ a probability. Polynomials over $\F_{2^m}$ use the variable $z$ (the Goppa polynomial $g$ and the error locator $\Lambda$). We write $\F_{2^m}=\F_2[X]/(\pi(X))$ for a fixed irreducible polynomial $\pi\in\F_2[X]$ of degree $m$, the defining polynomial, and $X$ also denotes its residue class.
+
+    \subsection{Finite Fields and Goppa Codes}
+        \label{subsec:goppa}
+        The multiplicative group $\F_{2^m}^\times$ is cyclic of order $p$. With $\gamma$ as above, the discrete logarithm
+        $\log_\gamma:\F_{2^m}^\times\xrightarrow{\sim}\Z/p\Z$, $\gamma^k\mapsto k$, is a bijection.
+
+        \begin{definition}[Hamming weight]
+            \label{def:weight}
+            Every $x\in\F_{2^m}$ decomposes uniquely in the polynomial basis
+            $\{1,X,\dots,X^{m-1}\}$ as $x=\sum_{k=0}^{m-1}x_kX^k$ with $x_k\in\F_2$. Its {Hamming weight} is $\wt(x):=\sum_{k=0}^{m-1}x_k\in\{0,\dots,m\}$.
+        \end{definition}
+
+       The observation model in \cref{sec:model} uses this coordinate weight.
+        \begin{definition}[Binary Goppa code]
+            \label{def:goppa}
+            Let $g\in\F_{2^m}[z]$ be a monic square-free {Goppa polynomial} of degree $t$ and $\mathcal{L}=(\alpha_0,\dots,\alpha_{n-1})$ a {support} of $n$ distinct elements of $\F_{2^m}$ with $g(\alpha_i)\neq 0$. The binary Goppa code is $\Gamma(\mathcal{L},g)=\bigl\{u\in\F_2^n:\sum_{i=0}^{n-1}u_i\,(z-\alpha_i)^{-1}\equiv 0 \pmod{g(z)}\bigr\}$.
+        \end{definition}
+
+        When $g$ is irreducible of degree $t\geq 2$, the condition $g(\alpha_i)\neq0$ is automatic, since an irreducible polynomial of degree $\geq 2$ has no root in $\F_{2^m}$. Over $\F_{2^m}$ the code admits the parity-check matrix $H\in\F_{2^m}^{t\times n}$ whose $i$-th column $h_i$ is
+        \begin{equation}
+          h_i = g(\alpha_i)^{-1}\bigl(1,\alpha_i,\alpha_i^2,\dots,\alpha_i^{t-1}\bigr)^{T},
+          \label{eq:parity}
+        \end{equation}
+        that is, the scalar $g(\alpha_i)^{-1}$ times the Vandermonde vector of $\alpha_i$. Decomposing each entry of $H$ in the polynomial basis of $\F_{2^m}$ yields the binary parity-check matrix $\widehat H\in\F_2^{mt\times n}$. The code $\Gamma(\mathcal{L},g)$ is linear of length $n$ and dimension at least $n-mt$, and, since $g$ is square-free, its minimum distance is at least $2t+1$, so it corrects up to $t$ errors.
+
+    \subsection{Classic McEliece}
+        \label{subsec:mceliece}
+        Classic McEliece is a key-encapsulation mechanism (KEM) whose secret key is the pair $(g, \mathcal{L})$ and whose public key is the matrix $T$ in the systematic-form parity-check matrix $\Hpub=(I_{mt}\mid T)$ obtained from $\widehat H$ by Gaussian elimination. We give a simplified version of its three procedures, omitting the implicit-rejection string and the weight check of decapsulation, and then detail the decoding underlying decapsulation---the step targeted by the attack.
+        
+        \begin{algorithm}[H]
+            \caption{$\mathsf{KeyGen}$}
+            \label{alg:keygen}
+            \begin{algorithmic}[1]
+                \Require Parameters $m,n,t$.
+                \Ensure Public key $T$, secret key $(g, \mathcal{L})$.
+                \State draw a monic irreducible $g\in\F_{2^m}[z]$ of degree $t$
+                \State draw a support $\mathcal{L}=(\alpha_0,\dots,\alpha_{n-1})$ of distinct elements of $\F_{2^m}$ with $g(\alpha_i)\neq 0$
+                \State form $H\in\F_{2^m}^{t\times n}$ as in~\eqref{eq:parity} and its binary expansion $\widehat H\in\F_2^{mt\times n}$
+                \State reduce $\widehat H$ to systematic form $(I_{mt}\mid T)$
+                \Comment{restart if the left block is singular}
+                \State \Return $T,\ (g, \mathcal{L})$
+            \end{algorithmic}
+        \end{algorithm}
+
+        \begin{algorithm}[H]
+            \caption{$\mathsf{Encap}$}
+            \label{alg:encap}
+            \begin{algorithmic}[1]
+                \Require Public key $\Hpub=(I_{mt}\mid T)$.
+                \Ensure Ciphertext $c$, session key $K$.
+                \State sample $e\in\F_2^n$ with $\wt(e)=t$
+                \State $c \gets \Hpub\,e^{T}\in\F_2^{mt}$ \Comment{syndrome of the error}
+                \State \Return $c,\ K\gets\mathsf{Hash}(1,e,c)$
+            \end{algorithmic}
+        \end{algorithm}
+
+        For a valid encapsulation, decoding recovers $e$ from $c$ and $(g,\mathcal{L})$. For square-free $g$, the identity $\Gamma(\mathcal{L},g)=\Gamma(\mathcal{L},g^2)$ permits an alternant decoder with $2t$ syndrome components and designed distance $2t+1$. The corresponding matrix $\Hpriv\in\F_{2^m}^{2t\times n}$ has $i$-th column
+        \begin{equation}
+          \bigl(g(\alpha_i)^{-2},\ \alpha_i\,g(\alpha_i)^{-2},\ \dots,\
+          \alpha_i^{\,2t-1}g(\alpha_i)^{-2}\bigr)^{T}.
+          \label{eq:hpriv}
+        \end{equation}
+
+       \begin{definition}[Error-locator polynomial]
+            \label{def:locator}
+            For an error $e\in\F_2^n$ with support $E=\{i:e_i\neq0\}$, the
+            {error-locator polynomial} is $\Lambda(z):=\prod_{i\in E}(z-\alpha_i)\in\F_{2^m}[z]$. Its roots are exactly the support elements $\alpha_i$ carrying an error. In particular, locating the errors amounts to finding the roots of $\Lambda$ among $\mathcal{L}$.
+        \end{definition}
+
+        \begin{algorithm}[H]
+            \caption{$\mathsf{Decap}$ --- alternant decoding over $\F_{2^m}$}
+            \label{alg:decap}
+            \begin{algorithmic}[1]
+                \Require Ciphertext $c\in\F_2^{mt}$, secret key $(g, \mathcal{L})$.
+                \Ensure Session key $K$.
+                \State $v \gets (c,0,\dots,0)\in\F_2^n$ \Comment{zero-padding to length $n$}
+                \State build $\Hpriv\in\F_{2^m}^{2t\times n}$ from~\eqref{eq:hpriv}
+                \State $s \gets \Hpriv\,v^{T}\in\F_{2^m}^{2t}$ \Comment{syndrome of length $2t$}
+                \State $\Lambda(z) \gets \textsc{LocateErrors}(s)$
+                \Comment{compute the locator (\cref{def:locator})}
+                \State $e \gets 0\in\F_2^n$
+                \For{$i=0$ \textbf{to} $n-1$}
+                  \If{$\Lambda(\alpha_i)=0$} $e_i \gets 1$ \Comment{Chien search}
+                  \EndIf
+                \EndFor
+                \State \Return $K \gets \mathsf{Hash}(1,e,c)$
+            \end{algorithmic}
+        \end{algorithm}
+
+        \begin{remark}
+            \label{rem:decoders}
+            The subroutine $\textsc{LocateErrors}$ denotes a complete alternant-decoding step that returns the monic locator polynomial.
+            Implementations based on Berlekamp--Massey usually return its reciprocal and adapt the root test accordingly; see~\cite{bernstein2024} for a survey of decoders. Patterson decoding uses a different syndrome representation.
+        \end{remark}
+
+        ISO standardized the four $m=13$ parameter sets \texttt{mceliece460896}
+        ($t=96$), \texttt{mceliece6688128} ($t=128$), \texttt{mceliece6960119}
+        ($t=119$) and \texttt{mceliece8192128} ($t=128$), whose defining polynomial $\pi=X^{13}+X^4+X^3+X+1$ is primitive. We also use the smaller NIST set \texttt{mceliece348864} ($m=12$, $t=64$), where $\pi=X^{12}+X^3+1$ and $X$ has order $45$ in $\F_{2^{12}}^\times$: the
+        group order $p=4095$ is composite and $\pi$ is not primitive. The intermediate values in~\eqref{eq:hpriv} are the source of the leakage
+        exploited in \cref{sec:model}.
+
+        \paragraph{Execution on a physical device.}
+            Steps~2--3 of \cref{alg:decap} form the syndrome by accumulating, column by column, the field elements $\alpha_i^{\,j}\,g(\alpha_i)^{-2}$ for $j=0,\dots,2t-1$. Each value is loaded into a register, so under the standard Hamming-weight leakage model~\cite{mangard2007} its weight is reflected in the instantaneous power or electromagnetic trace. Such measurements have been carried out in practice, on a microcontroller running the reference implementation~\cite{dragoi2025}, and yield the noisy weight sequences we model in \cref{sec:model}. The attack targets this accumulation step, neither Berlekamp--Massey nor the Chien search.
+    
+
+
+
+\section{Acquisition model and maximum-likelihood distinguisher}
+    \label{sec:model}
+    \subsection{Leakage}
+        \label{subsec:leakage}
+        The decapsulation computes the syndrome $s=\Hpriv\,v^T$ and, for each support position $i$, processes the entries $\alpha_i^{\,j}\beta_i$ of the $i$-th column of $\Hpriv$, with $\beta_i:=g(\alpha_i)^{-2}$ and $j=0,\dots,\ell-1$. A Hamming-weight leakage on these values yields the
+        noisy observations
+        \begin{equation}
+            y_{i,j} = \wt\!\bigl(\alpha_i^{\,j}\,\beta_i\bigr) + \varepsilon_{i,j}, \qquad j = 0,\dots,\ell-1.
+          \label{eq:acquisition}
+        \end{equation}
+        Without noise, $(y_{i,j})_j$ is the weight sequence of the geometric
+        progression of ratio $\alpha_i$ and initial term $\beta_i$. Since each
+        position is treated independently, we drop the index $i$. For a
+        candidate pair $(\alpha,\beta)\in\F_{2^m}\times\F_{2^m}^\times$, the
+        noiseless sequence is the vector
+        \begin{equation}
+          w^{(\alpha,\beta)}\in\R^{\ell},\qquad
+          w^{(\alpha,\beta)}_j := \wt(\alpha^{\,j}\beta),\quad j=0,\dots,\ell-1,
+          \label{eq:wvec}
+        \end{equation}
+        with the convention $0^0=1$, so that $w^{(0,\beta)}=(\wt(\beta),0,\dots,0)$.
+
+    \subsection{Gaussian observation model}
+        \label{subsec:gaussian}
+        We model the acquisition noise as
+        \begin{equation}
+            \varepsilon_{i,j}\ \sim\ \mathcal N(0,\sigma^2),\quad\text{i.i.d.}.
+            \label{eq:gaussian}
+        \end{equation}
+        We assume $\sigma>0$ and that the measurements have been calibrated to Hamming-weight units, so that the gain and offset of the leakage are known. The noise is independent across samples, with a common variance. This tractable model is motivated by Gaussian leakage models in side-channel analysis~\cite{mangard2007}; independence and calibration must be checked separately on measured traces.
+        \begin{remark}
+            \label{rem:generalization}
+            Vallet et al.~\cite{vallet2025} study integer-weight estimates and relate Gaussian variation to the probability of errors outside $\{-1,0,1\}$. Let $y=w+\varepsilon$ with $w\in\Z$ and $\varepsilon\sim\mathcal N(0,\sigma^2)$. If $\widetilde w$ is obtained by rounding $y$ to the nearest integer without clipping, then
+            \[
+            \Pr\bigl(|\widetilde w-w|>1\bigr)
+             =2\bigl(1-\Phi(\frac{3}{2\sigma})\bigr)>0,
+            \]
+            where $\Phi$ is the standard normal distribution function.
+            Small noise therefore makes such errors unlikely, and the rounding error tends to zero in probability as $\sigma\to0$; Vallet et al.~\cite{vallet2025} also bound the probability that a complete sequence stays within this model. At the noise levels of \cref{sec:experiments}, however, the bounded model no longer describes most samples: for $\sigma=2.3$, the probability above already exceeds $0.51$. We therefore keep the real-valued observations in the likelihood score.
+        \end{remark}
+
+
+    \subsection{Maximum-likelihood score}
+        \label{subsec:mle}
+        We derive the maximum-likelihood rule in the Gaussian model for one fixed support position, whose index is omitted below. It is the optimal
+        distinguisher of Heuser et al.~\cite{conf/ches/HeuserRG14} for a known leakage model and Gaussian noise, applied to the profiles~\eqref{eq:wvec}. Since we keep real-valued observations instead of first classifying them as integer weights, any gain in recovery probability over prior work must be assessed on matched inputs.
+        
+        \begin{proposition}[Maximum-likelihood score]
+            \label{prop:mle}
+            For $\sigma>0$, under the Gaussian model of \cref{subsec:gaussian}, for a fixed measurement $y\in \R^\ell$ the maximum-likelihood estimates of $(\alpha,\beta)$ over $\F_{2^m}\times\F_{2^m}^\times$ are the minimizers of $\lVert y-w^{(\alpha,\beta)}\rVert_2^2$, equivalently the maximizers of
+            \begin{equation}
+                S(\alpha,\beta) = \langle y,\, w^{(\alpha,\beta)}\rangle
+                - \tfrac12\,\lVert w^{(\alpha,\beta)}\rVert_2^2 . \label{score}
+            \end{equation}
+        \end{proposition}
+
+        \begin{proof}
+            For a candidate pair $(\alpha,\beta)$, the sequence $w^{(\alpha,\beta)}$ of~\eqref{eq:wvec} is deterministic, and under~\eqref{eq:gaussian} the observation is the independent Gaussian vector $y\sim\mathcal N\!\bigl(w^{(\alpha,\beta)},\,\sigma^2 I_{\ell}\bigr)$. Its {likelihood} is the density of $y$ under this model, read as
+            a function of the candidate,
+            \[
+                p_\sigma\!\bigl(y\mid\alpha,\beta\bigr)
+                =\prod_{j=0}^{\ell-1}\frac{1}{\sqrt{2\pi\sigma^2}}\,
+                \exp\!\Bigl(-\frac{\bigl(y_j-w^{(\alpha,\beta)}_j\bigr)^2}{2\sigma^2}\Bigr),
+            \]
+            so that
+            \[
+                \log p_\sigma\!\bigl(y\mid\alpha,\beta\bigr) = -\frac{\ell}{2}\log(2\pi\sigma^2)
+                -\frac{1}{2\sigma^2}\bigl\lVert y - w^{(\alpha,\beta)}\bigr\rVert_2^2 .
+            \]
+            The first term does not depend on $(\alpha,\beta)$, so maximizing the likelihood is equivalent to minimizing $\lVert y - w^{(\alpha,\beta)}\rVert_2^2$. Expanding, $\lVert y - w^{(\alpha,\beta)}\rVert_2^2 = \lVert y\rVert_2^2 - 2\langle y, w^{(\alpha,\beta)}\rangle + \lVert w^{(\alpha,\beta)}\rVert_2^2$, and $\lVert y\rVert_2^2$ is independent of the candidate. Dropping it and multiplying by $-\tfrac12$, minimizing the residual is equivalent to maximizing $\langle y, w^{(\alpha,\beta)}\rangle - \tfrac12\lVert
+            w^{(\alpha,\beta)}\rVert_2^2 = S(\alpha,\beta)$.
+        \end{proof} 
+    
+    \begin{remark}
+        \label{rem:quadratic}
+        The squared norm $\|w^{(\alpha,\beta)}\|_2^2$ is the profile energy. It does not depend on $y$, but it generally depends on the candidate when $\ell<p$. Since $\ell=2t\ll p$ for every parameter set, it must be kept in the score.
+
+        Without it, the correlation alone favors heavy profiles: for $\alpha=1$ and $\beta^\ast=1+X+\dots+X^{m-1}$, the profile is $(m,\dots,m)$, and since every noiseless weight is at most $m$, this candidate scores at least as high as the true pair on every noiseless observation.
+        
+        If $\alpha$ is primitive and $\ell=p$, the energy is the same for all candidates. Indeed, multiplication by $\beta\neq0$ is a bijection of $\F_{2^m}^\times$, and $\{\alpha^j: 0\le j<p\}=\F_{2^m}^\times$, so the profile visits every nonzero element exactly once: \[\|w^{(\alpha,\beta)}\|_2^2=\sum_{j=0}^{p-1}\wt(\alpha^j\beta)^2 =\sum_{x\in\F_{2^m}^\times}\wt(x)^2=\sum_{r=0}^m\binom mr r^2=m(m+1)2^{m-2},\] as shown in Appendix~\ref{app:proof_lemma}; here $\beta\neq0$ is essential. For a non-primitive $\alpha$, the energy can depend on $\beta$ even at length $p$: for example, $\alpha=1$ gives $\ell\,\wt(\beta)^2$ for every $\ell$.
+    \end{remark}
+
+\section{Identifiability of the secret pair}
+    \label{sec:identifiability}
+    Before addressing how to compute the pair $(\alpha,\beta)$ efficiently (\cref{sec:fft}), we study the structure of the sequences $(\alpha^j\beta)_j$ and of their weights. We call a pair identifiable when its noiseless leakage $(\wt(\alpha^j\beta))_{0\leq j<\ell}$ determines it among all candidate pairs. We characterize identifiability for primitive $\alpha$ and large $\ell$, and exhibit a class of fields where it fails.
+
+    
+    \subsection{Statement}
+        \label{subsec:id_statement}
+        The Hamming weight depends on the identification $\F_{2^m}\cong\F_2^m$ given by the defining polynomial $\pi$, so identifiability depends on $\pi$. With $\gamma$ the fixed primitive element of \cref{sec:preliminaries}, define
+        \begin{equation}
+            f_{\pi,\gamma}:\Z/p\Z\longrightarrow\{1,\dots,m\},\qquad
+            f_{\pi,\gamma}(k)=\wt(\gamma^k).
+            \label{eq:fdef}
+        \end{equation}
+        Replacing $\gamma$ by another primitive element $\gamma^u$ only relabels the exponents, since $f_{\pi,\gamma^u}(k)=f_{\pi,\gamma}(uk)$; none of the properties studied below depends on this choice (Appendix~\ref{app:proof-pr2}, Step~1), and we write $f_\pi$, or simply $f$.
+
+        Let $\alpha,\beta\in\F_{2^m}^\times$ and write $\alpha=\gamma^a$ and $\beta=\gamma^b$. Then $w_j^{(a,b)}:=w_j^{(\alpha,\beta)}=f(aj+b)$. The pairs with $\alpha=0$ can be left aside: for $\ell\geq2$ their profile $(\wt(\beta),0,\dots,0)$ has a zero entry, whereas every profile with $\alpha\neq0$ has all its entries in $\{1,\dots,m\}$.
+        
+        The exponent $a$ ranges over the multiplicative monoid $U=(\Z/p\Z,\times)$, whose invertible elements form the group $U_G=(\Z/p\Z)^\times$. Since $\gamma^a$ has order $p/\gcd(a,p)$, the element $\alpha=\gamma^a$ is primitive exactly when $a\in U_G$. The search of \cref{sec:fft} ranges over all of $U$, so competitors with non-primitive $\alpha$ must be taken into account; this is why we work with an affine monoid rather than the affine group.
+
+        \begin{definition}[Affine monoid and stabilizer]
+            \label{def:stab}
+            The affine monoid $\Aff(\Z/p\Z):=U\ltimes\Z/p\Z$ is the set of pairs $(c,e)\in U\times\Z/p\Z$ with the composition law $(c_1,e_1)(c_2,e_2)=(c_1c_2,\,c_1e_2+e_1)$; it acts on $\Z/p\Z$ by $(c,e)\cdot j=cj+e$. Its invertible elements form the affine group
+            $U_G\ltimes\Z/p\Z$. The affine stabilizer of $f$ is
+            \[
+            \Stab_{\Aff}(f)=\{(c,e)\in\Aff(\Z/p\Z):
+             f(cj+e)=f(j)\text{ for every }j\in\Z/p\Z\}.
+            \]
+        \end{definition}
+
+        \begin{lemma}[Unit multipliers]\label{lem:unit-stabilizer}
+            Every $(c,e)\in\Stab_{\Aff}(f)$ satisfies $c\in U_G$. Consequently, $\Stab_{\Aff}(f)$ is a subgroup of the affine group $U_G\ltimes\Z/p\Z$.
+        \end{lemma}
+        \begin{proof}
+            The only element of weight $m$ is $1+X+\dots+X^{m-1}\neq0$, so there is exactly one exponent $k_{\max}$ with $f(k_{\max})=m$. Let $(c,e)\in\Stab_{\Aff}(f)$. If $ck+e=k_{\max}$, then $f(k)=f(ck+e)=m$, hence $k=k_{\max}$; conversely, $f(ck_{\max}+e)=f(k_{\max})=m$ gives $ck_{\max}+e=k_{\max}$. The congruence $ck\equiv k_{\max}-e\pmod p$ therefore has exactly one solution. Since a solvable linear congruence modulo $p$ has $\gcd(c,p)$ solutions, $\gcd(c,p)=1$.
+        
+            The stabilizer thus consists of bijections of $\Z/p\Z$. It contains $(1,0)$ and is closed under composition, and it contains the inverse of each of its elements, since $f(cj+e)=f(j)$ for every $j$ implies $f(c^{-1}(j-e))=f(j)$ for every $j$.
+        \end{proof}
+        
+        Working in the monoid allows competitors with non-primitive $\alpha$ in the ambiguity sets below; \cref{lem:unit-stabilizer} shows that the stabilizer is nevertheless contained in the affine group. It restricts the search for symmetries to invertible multipliers (as used in \cref{ex:m2} and Appendix~\ref{app:proof-pr2}) and, combined with \cref{lem:stab}, shows that for $\ell\geq\ell_0(\pi)$ every competitor of a pair with primitive $\alpha$ has a primitive first component.
+
+
+        The identifiability of a pair can be read on the following sets.
+        \begin{definition}[Ambiguity sets]
+            \label{def:N0}
+            Let $(a^\star,b^\star)\in\Z/p\Z\times\Z/p\Z$ and $\ell\geq1$. The ambiguity set of $(a^\star,b^\star)$ at length $\ell$ is
+            \[
+                \mathcal A_\ell(a^\star,b^\star)= \{(a,b)\in \Z/p\Z\times\Z/p\Z: f(aj+b)=f(a^\star j+b^\star)\text{ for }0\leq j<\ell\}.
+            \]
+            It always contains $(a^\star,b^\star)$, and the pair is identifiable at length $\ell$ exactly when $\mathcal A_\ell(a^\star,b^\star)=\{(a^\star,b^\star)\}$.
+        \end{definition}
+
+        \begin{lemma}
+            \label{lem:stat}\label{lem:mono}\label{lem:limit}
+            For every $\ell\geq1$, $\mathcal A_{\ell+1}(a^\star,b^\star)\subseteq\mathcal A_\ell(a^\star,b^\star)$, and $\mathcal A_\ell(a^\star,b^\star)=\mathcal A_p(a^\star,b^\star)$ for every $\ell\geq p$. Moreover,
+            \[
+            \mathcal A_p(a^\star,b^\star)=\{(a,b):
+             f(aj+b)=f(a^\star j+b^\star)\text{ for every }j\in\Z/p\Z\}.
+            \]
+        \end{lemma}
+        \begin{proof}
+            An equality on the first $\ell+1$ indices holds on the first $\ell$, which gives the inclusion. Both sequences $j\mapsto f(aj+b)$ and $j\mapsto f(a^\star j+b^\star)$ are $p$-periodic, so an equality for $0\leq j<p$ holds for every $j\in\Z/p\Z$, hence for every $j\geq0$. This gives the description of $\mathcal A_p$ and the inclusion $\mathcal A_p\subseteq\mathcal A_\ell$ for $\ell\geq p$; the reverse inclusion follows from the first part.
+        \end{proof}
+
+        By \cref{lem:stat}, the integer
+        \[
+            \ell_\star(a^\star,b^\star)=\min\{\ell\geq1: \mathcal A_{\ell'}(a^\star,b^\star)=\mathcal A_p(a^\star,b^\star) \text{ for every }\ell'\geq\ell\}
+        \]
+        is well defined and at most $p$. Since our results concern primitive reference pairs, we set
+        \[
+            \ell_0(\pi)=\max_{(a^\star,b^\star)\in U_G\times\Z/p\Z} \ell_\star(a^\star,b^\star)\leq p.
+        \]
+        It does not depend on $\gamma$: replacing $\gamma$ by $\gamma^u$ maps the ambiguity sets of $(a^\star,b^\star)$ bijectively onto those of
+        $(ua^\star,ub^\star)$ for $\gamma$, via $(a,b)\mapsto(ua,ub)$, and
+        $(ua^\star,ub^\star)$ still ranges over $U_G\times\Z/p\Z$.
+
+        \begin{theorem}[Identifiability]
+            \label{thm:identifiability}
+            Let $(a^\star,b^\star)\in\Z/p\Z\times\Z/p\Z$ with (C1) $a^\star\in U_G$, and let $\ell\geq\ell_0(\pi)$. Then
+            \[
+                \mathcal A_\ell(a^\star,b^\star)=\{(a^\star,b^\star)\} \iff \Stab_{\Aff}(f_\pi)=\{(1,0)\}.
+            \]
+        \end{theorem}
+        
+        The right-hand side does not depend on the reference pair. For pairs with primitive $\alpha$ and sufficiently long sequences, identifiability is thus characterized by the single condition
+        \begin{equation}
+            \Stab_{\Aff}(f_\pi)=\{(1,0)\}. \tag{C2} \label{C2}
+        \end{equation}
+        The theorem follows from the next lemma, which describes the ambiguity sets completely.
+
+        \begin{lemma}[Reduction to the stabilizer]\label{lem:stab}
+            Let $a^\star\in U_G$, $b^\star\in\Z/p\Z$ and $\ell\geq\ell_0(\pi)$. The map $(c,e)\mapsto(ca^\star,cb^\star+e)$ is a bijection from $\Stab_{\Aff}(f)$ onto $\mathcal A_\ell(a^\star,b^\star)$.
+        \end{lemma}
+        \begin{proof}
+            By the definition of $\ell_0(\pi)$, $\mathcal A_\ell(a^\star,b^\star)=\mathcal A_p(a^\star,b^\star)$, which \cref{lem:stat} describes as the set of pairs $(a,b)$ with $f(aj+b)=f(a^\star j+b^\star)$ for every $j\in\Z/p\Z$. The maps $(a,b)\mapsto(c,e)=\bigl(a(a^\star)^{-1},\,b-a(a^\star)^{-1}b^\star\bigr)$ and $(c,e)\mapsto(ca^\star,cb^\star+e)$ are mutually inverse bijections of $\Z/p\Z\times\Z/p\Z$; only the invertibility of $a^\star$ is used, so $c$ may be non-invertible. Since $a^\star$ is invertible, $k=a^\star j+b^\star$ runs over $\Z/p\Z$ when $j$ does, and $aj+b=c(k-b^\star)+b=ck+e$. Hence
+            \[
+                f(aj+b)=f(a^\star j+b^\star)\ \text{for every }j \iff f(ck+e)=f(k)\ \text{for every }k,
+            \]
+            that is, $(a,b)\in\mathcal A_p(a^\star,b^\star)$ if and only if $(c,e)\in\Stab_{\Aff}(f)$.
+        \end{proof}
+
+        \begin{proof}[Proof of \cref{thm:identifiability}]
+            The bijection of \cref{lem:stab} sends $(1,0)$ to $(a^\star,b^\star)$. Hence $\mathcal A_\ell(a^\star,b^\star)=\{(a^\star,b^\star)\}$ if and only if $\Stab_{\Aff}(f)=\{(1,0)\}$.
+        \end{proof}
+
+        \Cref{lem:stab} gives more: for $\ell\geq\ell_0(\pi)$, every ambiguity set of a pair with primitive $\alpha$ has exactly $|\Stab_{\Aff}(f)|$ elements, all with a primitive first component (\cref{lem:unit-stabilizer}). Identifiability therefore holds either for all primitive pairs or for none of them.
+
+
+        \begin{remark}
+            \label{rem:scope}
+            \Cref{thm:identifiability} says nothing about reference pairs with non-primitive $\alpha$; analogues for non-primitive $\alpha$ with $\F_2[\alpha]=\F_{2^m}$ seem plausible. We also have no general upper bound on $\ell_0(\pi)$ better than $p$. For the fields of our experiments, however, \cref{cor:prefix-domain,rem:prime-domain} and the enumeration of \cref{sec:experiments} give $\ell_0(\pi)\leq24$ for $m=12$ and $\ell_0(\pi)\leq25$ for $m=13$, far below the available length $\ell=2t$.
+        \end{remark}
+
+        When $\pi$ is primitive, full sequences with primitive $\alpha$ admit no collision~\cite[Lemma 3]{bulois2025}; through \cref{thm:identifiability}, this means that \eqref{C2} holds. We give a self-contained proof, which also shows that the restriction $m\geq3$ is needed (\cref{ex:m2}).
+        
+        \begin{proposition}[Primitivity implies a trivial stabilizer]
+            \label{prop:prim_implies_c3}
+            Let $m\geq3$, and assume that $X$ is primitive in $\F_{2^m}^{\times}$.
+            Then
+            \[
+                \Stab_{\Aff}(f_{\pi})=\{(1,0)\}.
+            \]
+        \end{proposition}
+
+        The proof, given in Appendix~\ref{app:proof-pr2}, shows that a symmetry must permute the exponents $0,\dots,m-1$ of the weight-one elements, which leaves only the identity and the reflection $j\mapsto m-1-j$, and excludes the reflection when $m\geq3$.
+        
+        The converse fails: \eqref{C2} can hold for a non-primitive $X$ (\cref{ex:counter}), so for $m\geq3$ condition \eqref{C2} is strictly weaker than primitivity of $\pi$. The restriction $m\geq3$ cannot be dropped.
+
+        \begin{example}[The case $m=2$]
+            \label{ex:m2}
+            Let $\F_4=\F_2[X]/(X^2+X+1)$. Then $X^2=X+1$ and $X^3=1$, so $X$ is primitive. In the polynomial basis $(1,X)$,
+            \[
+                \wt(1)=1,\qquad \wt(X)=1,\qquad \wt(X^2)=\wt(1+X)=2,
+            \]
+            so $f(k)=\wt(X^k)$ satisfies $(f(0),f(1),f(2))=(1,1,2)$ on $\Z/3\Z$. The map $\tau(k)=2k+1$ exchanges $0$ and $1$ and fixes $2$, hence preserves $f$ although it is not the identity. In fact
+            $\Stab_{\Aff}(f)=\{(1,0),(2,1)\}$: by \cref{lem:unit-stabilizer} the multiplier $c$ is $1$ or $2$, and a symmetry must fix $2$, the unique exponent of weight $2$, so $2c+e\equiv2\pmod3$ gives $e=0$ or $e=1$. Thus primitivity of $X$ does not imply a trivial stabilizer when $m=2$.
+            
+            Here $\tau$ is the reflection $j\mapsto m-1-j$ of Appendix~\ref{app:proof-pr2}, which survives because $X^{m+1}=X^3=1$. It is also the case $m=2$ of the construction of \cref{subsec:cyclotomic}: since $X^2+X+1=\Phi_3(X)$, $\tau$ is the map $k\mapsto2k+d$ with $d=\log_X X=1$.
+        \end{example}
+
+            
+        \begin{example}[Trivial stabilizer, non-primitive $X$]
+            \label{ex:counter}
+            For $\pi(X)=X^6+X^4+X^2+X+1$, the element $X$ has order $21$ in $\F_{2^6}^\times$ ($p=63$), hence is not primitive. Testing every multiplier $c$, with $e$ forced by the unique exponent of weight $m$ (\cref{lem:unit-stabilizer}), gives $\Stab_{\Aff}(f)=\{(1,0)\}$, so \eqref{C2} holds and \cref{thm:identifiability} guarantees identifiability where a primitivity-based criterion does not apply. The same occurs for \texttt{mceliece348864}, where $\pi=X^{12}+X^3+1$ and $X$ has order $45$.
+        \end{example}
+
+        
+    \subsection{Finite prefixes and the competitor domain}
+        \label{subsec:prefix}
+        The parity of the weights satisfies a linear recurrence, which underlies the algebraic recovery method of~\cite{bulois2025}. We use it to bound explicitly the length needed to exclude competitors with non-primitive $\alpha$.
+        
+        \begin{lemma}[Finite-prefix restriction]\label{lem:finite-prefix}
+            Let $m\geq2$, let $\alpha\in\F_{2^m}^\times$ be primitive and $\beta\in\F_{2^m}^\times$. If a pair $(\alpha',\beta')\in(\F_{2^m}^\times)^2$ has the same first $2m$ weights as $(\alpha,\beta)$, then $\alpha'=\alpha^{2^s}$ for some $0\leq s<m$, and for each such $\alpha'$ there is at most one possible $\beta'$. Consequently, for every $\ell\geq2m$, the ambiguity set of a pair with primitive $\alpha$ has at most $m$ elements, all with a primitive first component.
+        \end{lemma}
+        
+        \begin{proof}
+            Let $\lambda(z)=\wt(z)\bmod 2$, the sum of the coordinates of $z$; it is $\F_2$-linear and nonzero, since $\lambda(1)=1$. Let $\mu_\alpha=\sum_{k=0}^m\mu_kz^k$ be the minimal polynomial of $\alpha$ over $\F_2$, of degree $m$. Applying $\lambda$ to
+            $\sum_k\mu_k\beta\alpha^{j+k}=\beta\alpha^j\mu_\alpha(\alpha)=0$ shows that the parity sequence $s_j=\lambda(\beta\alpha^j)$ satisfies the linear recurrence with characteristic polynomial $\mu_\alpha$. Its minimal polynomial is exactly $\mu_\alpha$: a nonzero polynomial $P$ of degree less than $m$ annihilating $(s_j)$ would give $\lambda(\beta P(\alpha)\alpha^j)=0$ for every $j$; since $\beta P(\alpha)\neq0$, the elements $\beta P(\alpha)\alpha^j$, $0\leq j<m$, form a basis of $\F_{2^m}$, which would force $\lambda=0$.
+            
+            The parity sequence $s'_j=\lambda(\beta'\alpha'^j)$ is annihilated in the same way by the minimal polynomial $\mu_{\alpha'}$, of degree at most $m$. The difference $s-s'$ is annihilated by the monic polynomial $\mu_\alpha\mu_{\alpha'}$, of degree at most $2m$, and its first $2m$ terms vanish; by the recurrence, all its terms vanish, so $s=s'$. The minimal polynomial $\mu_\alpha$ of $s$ therefore divides the annihilating polynomial $\mu_{\alpha'}$. Both are monic and irreducible, so they are equal, and $\alpha'$ is a root of $\mu_\alpha$, namely $\alpha^{2^s}$ for some $0\leq s<m$. In particular, $\alpha'$ is primitive and has degree $m$.
+            
+            Fix such an $\alpha'$ and let $\beta'_1,\beta'_2$ be two candidates. Both have the same first $2m$ weights as $(\alpha,\beta)$, so their parity sequences agree on the first $m$ terms, and $\delta=\beta'_1-\beta'_2$ satisfies $\lambda(\delta\alpha'^j)=0$ for $0\leq j<m$. If $\delta\neq0$, these $m$ elements form a basis of $\F_{2^m}$, again forcing $\lambda=0$. Hence $\delta=0$.
+            
+            For $\ell\geq2m$, every element of the ambiguity set agrees with the reference on the first $2m$ weights; there are at most $m$ choices of $\alpha'$, each with at most one $\beta'$, which gives the last claim.
+        \end{proof}
+        
+        \begin{corollary}
+            \label{cor:prefix-domain}
+            Suppose that distinct pairs with primitive first component have distinct profiles of length $L$. Then $\ell_0(\pi)\leq\max\{L,2m\}$ and $\Stab_{\Aff}(f)=\{(1,0)\}$.
+        \end{corollary}
+        \begin{proof}
+            Let $\ell\geq\max\{L,2m\}$ and let $(a^\star,b^\star)$ be a reference pair with $a^\star\in U_G$. By \cref{lem:finite-prefix}, every element of $\mathcal A_\ell(a^\star,b^\star)$ has a primitive first component; it also has the same first $L$ weights as the reference, so by hypothesis it is the reference itself. Hence $\mathcal A_\ell(a^\star,b^\star)=\{(a^\star,b^\star)\}$ for every such $\ell$, so $\ell_\star(a^\star,b^\star)\leq\max\{L,2m\}$, and \cref{thm:identifiability} gives $\Stab_{\Aff}(f)=\{(1,0)\}$.
+        \end{proof}
+        
+        \begin{remark}
+            \label{rem:prime-domain}
+            If $p=2^m-1$ is prime, the only non-primitive element of $\F_{2^m}^\times$ is $1$, and a competitor $(1,\beta')$ has the constant parity sequence $\lambda(\beta')$. The parity sequence $(s_j)$ of a primitive reference pair is nonzero, and it is not constant on its first $m+1$ terms: $m$ initial zeros would make it vanish by the recurrence, whereas $m+1$ initial ones would give $\mu_\alpha(1)=\sum_k\mu_ks_k=0$, which is impossible since $\mu_\alpha$ is irreducible of degree $m\geq2$. Competitors with $\alpha'=1$ are therefore excluded from length $m+1$ on, and the bound of \cref{cor:prefix-domain} improves to $\max\{L,m+1\}$.
+        \end{remark}
+        
+        
+    \subsection{A cyclotomic example with nontrivial stabilizer}
+        \label{subsec:cyclotomic}
+        We now exhibit a defining polynomial of degree $m=12$ for which \eqref{C2} fails. Let $\mathbb K=\F_2[X]/(\Phi_{13}(X))$, where $\Phi_{13}(X)=1+X+\cdots+X^{12}$ is the 13th cyclotomic polynomial. Its irreducible factors over $\F_2$ have degree $\ord_{13}(2)=12$, so it is irreducible and $\mathbb K\cong\F_{2^{12}}$; we write $X$ for its residue class. From $(X-1)\Phi_{13}(X)=X^{13}-1$ we get $X^{13}=1$, and $X\neq1$ since $\Phi_{13}(1)=1$ in $\F_2$; as $13$ is prime, $X$ has order exactly $13$.
+        
+        In the polynomial basis $B=(1,X,\dots,X^{11})$, squaring does not preserve the weight:
+        \[
+            \wt(X^6)=1,\qquad \wt\bigl((X^6)^2\bigr)=\wt(X^{12})=\wt(1+X+\cdots+X^{11})=12.
+        \]
+        Multiplying the square by $X$, however, restores weight preservation.
+        
+        \begin{proposition}
+            \label{prop:scaled_frobenius}
+            Let $T:\mathbb K\to\mathbb K$ be defined by $T(z)=Xz^2$. Then $T$ preserves the polynomial-basis Hamming weight. More precisely, for every integer $s\geq0$,
+            \[
+                T^s(z)=X^{2^s-1}z^{2^s} \qquad\text{and}\qquad \wt(T^s(z))=\wt(z).
+            \]
+        \end{proposition}
+        
+        \begin{proof}
+            For $0\leq i\leq 11$ we have $T(X^i)=X^{2i+1}$, and since $X^{13}=1$ the exponents $2i+1\bmod 13$ are, for $i=0,\dots,11$,
+            \[
+                1,3,5,7,9,11,0,2,4,6,8,10.
+            \]
+            These are $0,\dots,11$ in a different order, so $T$ permutes the elements of $B$. The map $T$ is $\F_2$-linear, since $T(z+z')=X(z^2+z'^2)=T(z)+T(z')$ in characteristic $2$. Hence $T$ permutes the coordinates of every element in the basis $B$, and preserves the Hamming weight. The formula for $T^s$ follows by induction: it holds for $s=0$, and
+            \[
+                T^{s+1}(z)=T\bigl(X^{2^s-1}z^{2^s}\bigr) =X\bigl(X^{2^s-1}z^{2^s}\bigr)^2 =X^{2^{s+1}-1}z^{2^{s+1}}.
+            \]
+            Each iterate preserves the weight, which gives $\wt\bigl(X^{2^s-1}z^{2^s}\bigr)=\wt(z)$.
+        \end{proof}
+        
+        For instance, $T(X^6)=X^{13}=1$ and $T(X^{12})=X^{25}=X^{12}$: $T$ fixes the unique element of weight $12$, as any weight-preserving map must.
+        
+        \begin{corollary}
+            \label{cor:GX}
+            Let $\gamma$ be a primitive element of $\mathbb K^\times$, $p=4095$ and $d=\log_\gamma X$. Then
+            \[
+                G_X:=\bigl\{\bigl(2^s,(2^s-1)d\bigr):0\leq s<12\bigr\} \subseteq\Stab_{\Aff}(f),
+            \]
+            with both coordinates reduced modulo $p$, and $G_X$ is a cyclic subgroup of order $12$ of the affine group.
+        \end{corollary}
+        
+        \begin{proof}
+            Taking $z=\gamma^k$ in \cref{prop:scaled_frobenius} and using $X=\gamma^d$ gives
+            \[
+                f\bigl(2^sk+(2^s-1)d\bigr) =\wt\bigl(X^{2^s-1}(\gamma^k)^{2^s}\bigr)=\wt(\gamma^k)=f(k),
+            \]
+            so every element of $G_X$ lies in the stabilizer. These elements are the powers of $(2,d)$, that is of $k\mapsto2k+d$, since $(2,d)^s=(2^s,(2^s-1)d)$. The twelfth power is $(2^{12},(2^{12}-1)d)=(1,0)$, because $2^{12}-1=p$. For $0<s<12$ we have $0<2^s-1<p$, so $2^s\not\equiv1\pmod p$; the first twelve powers are therefore distinct, and $G_X$ has order $12$.
+        \end{proof}
+        
+        \begin{corollary}
+            \label{cor:cyclotomic_collisions}
+            Let $\alpha\in\mathbb K^\times$ be primitive and $\beta\in\mathbb K^\times$. The twelve pairs
+            \[
+                (\alpha_s,\beta_s):=\bigl(\alpha^{2^s},\,X^{2^s-1}\beta^{2^s}\bigr), \qquad 0\leq s<12,
+            \]
+            are distinct and have identical Hamming-weight sequences at every length.
+        \end{corollary}
+        
+        \begin{proof}
+            For every $j\geq0$, \cref{prop:scaled_frobenius} gives
+            \[
+                \wt(\alpha_s^j\beta_s) =\wt\bigl(X^{2^s-1}(\alpha^j\beta)^{2^s}\bigr)=\wt(\alpha^j\beta).
+            \]
+            The elements $\alpha^{2^s}$, $0\leq s<12$, are distinct, because $\alpha$ has order $4095$ and $2$ has order $12$ modulo $4095$. Hence the twelve pairs are distinct.
+        \end{proof}
+        
+        \begin{remark}
+            \label{rem:normal}
+            This map has a normal-basis interpretation. Since $2$ has order $12$ modulo $13$, the conjugates $X^{2^s}$ of $X$ are, up to order, the elements $X,X^2,\dots,X^{12}$; they form the normal basis $B^*=XB$. Multiplication by $X$ sends each element of $B$ to the corresponding element of $B^*$, so $\wt_B(z)=\wt_{B^*}(Xz)$. With $F(z)=z^2$ and $M_X(z)=Xz$, we have $T=M_X^{-1}\circ F\circ M_X$. In a normal basis the Frobenius $F$ permutes the coordinates, which explains why it induces, for the polynomial-basis weight, an affine symmetry with a translation term.
+        \end{remark}
+        
+        \begin{corollary}[Exact cyclotomic ambiguity]
+            \label{cor:exact-cyclotomic}
+            For $\pi=\Phi_{13}$ and every $\ell\geq24$, the ambiguity set of every pair with primitive $\alpha$ consists exactly of the twelve pairs of \cref{cor:cyclotomic_collisions}. Consequently, $\Stab_{\Aff}(f)=G_X$, and the $4095\,\varphi(4095)=7\,076\,160$ pairs with primitive $\alpha$ produce exactly $589\,680$ distinct profiles at these lengths.
+        \end{corollary}
+            
+        \begin{proof}
+            \Cref{cor:cyclotomic_collisions} gives twelve distinct elements in every ambiguity set at every length, and \cref{lem:finite-prefix} bounds their number by $m=12$ once $\ell\geq2m=24$. The ambiguity sets are therefore constant for $\ell\geq24$, so $\ell_0(\Phi_{13})\leq24$, and \cref{lem:stab} gives $|\Stab_{\Aff}(f)|=12$; since $G_X\subseteq\Stab_{\Aff}(f)$ has order $12$ (\cref{cor:GX}), the two are equal. By \cref{lem:finite-prefix}, all the pairs of a class have a primitive first component, so the pairs with primitive $\alpha$ split into classes of exactly twelve, which gives $7\,076\,160/12=589\,680$ profiles.
+        \end{proof}
+
+        \begin{remark}
+            \label{rem:aop}
+            The argument only uses that $\pi=1+X+\cdots+X^m$ is irreducible with $n=m+1$ prime, that is, $\ord_n(2)=m$. Then $X^i\mapsto X^{2i+1\bmod n}$ again permutes $\{1,X,\dots,X^{m-1}\}$, and $\Stab_{\Aff}(f)$ contains a cyclic group of order $m$. This covers \cref{ex:m2} ($\Phi_3$); by direct computation, the stabilizer has exactly $m$ elements for $\Phi_5$, $\Phi_{11}$ and $\Phi_{13}$ ($m=4,10,12$).
+        \end{remark}
+
+
+
+
+\section{FFT-based decoding}
+    \label{sec:fft}
+    We now compute a maximizer of the score~\eqref{score} for one observed position. Recall that $p=2^m-1$. Evaluating the score directly for every candidate pair with $\alpha\neq0$ costs $\mathcal{O}(p^2\ell)$ operations per position, since each of the $p^2$ profiles has length $\ell$. Writing $\alpha$ and $\beta$ through their discrete logarithms turns the score into circular correlations, which an FFT evaluates for all $\beta$ at once. The element $\alpha=0$, which has no logarithm, is treated separately in \cref{subsec:complexity}.
+
+    \subsection{The Discrete Fourier Transform over \texorpdfstring{$\Z/p\Z$}{Z/pZ}}
+        \label{subsec:dft}
+        \begin{definition}[DFT and circular correlation]
+            \label{def:dft}
+            Let $\omega_p=e^{2\pi i/p}$ be a primitive $p$-th root of unity. The
+            {discrete Fourier transform} (DFT) of $u\in\C^p$ is
+            $\DFT(u)_k=\sum_{j=0}^{p-1}u_j\,\omega_p^{\,-jk}$, with inverse
+            $\IDFT(\hat u)_j=\tfrac1p\sum_{k=0}^{p-1}\hat u_k\,\omega_p^{\,jk}$. The
+            {circular correlation} of $u,v\in\C^p$ is
+            \begin{equation}
+              (u\star v)_k := \sum_{j=0}^{p-1}\overline{u_j}\,v_{(j+k)\bmod p}, \qquad k=0,\dots,p-1.
+              \label{eq:corr}
+            \end{equation}
+        \end{definition}
+
+        \begin{theorem}[Correlation theorem]
+            \label{thm:correlation}
+            For all $u,v\in\C^p$, $\DFT(u\star v)=\overline{\DFT(u)}\cdot\DFT(v)$, equivalently $u\star v=\IDFT\!\bigl(\overline{\DFT(u)}\cdot\DFT(v)\bigr)$, where $\overline{\phantom{x}}$ is complex conjugation and $\cdot$ the entrywise product.
+        \end{theorem}
+        
+        \begin{proof}
+            With $i=j+n\bmod p$,
+            \[
+                \DFT(u\star v)_k=\sum_{n}\sum_{j}\overline{u_j}\,v_{j+n}\,\omega_p^{-nk} =\sum_j\overline{u_j}\,\omega_p^{jk}\sum_i v_i\,\omega_p^{-ik} =\overline{\DFT(u)_k}\,\DFT(v)_k.
+            \]
+        \end{proof}
+
+        \begin{remark}[Length $p=2^m-1$]
+            \label{rem:rader} 
+            The transform length $p=2^m-1$ is never a power of two: it is prime for $m=13$ ($p=8191$), and $p=4095=3^2\cdot5\cdot7\cdot13$ for $m=12$. The radix-2 Cooley--Tukey algorithm therefore does not apply directly; mixed-radix algorithms for composite lengths, and Rader's~\cite{rader1968} or Bluestein's~\cite{bluestein1970} algorithm for prime lengths, preserve the $\mathcal{O}(p\log p)$ cost. Hence $u\star v$ is computed in $\mathcal{O}(p\log p)$ operations.
+        \end{remark}
+
+    \subsection{Discrete logarithm and circular correlation}
+        \label{subsec:logdiscret}
+        Write $\alpha=\gamma^a$, $\beta=\gamma^b$ and recall $f(k)=\wt(\gamma^k)$
+        from~\eqref{eq:fdef}. The noiseless profile reads
+        $w^{(\alpha,\beta)}_j=f(aj+b)$, so the two terms of the score \eqref{score} become, with
+        $h:=f^2$,
+        \begin{equation}
+            \langle y,w^{(\alpha,\beta)}\rangle=\sum_{j=0}^{\ell-1}y_j\,f(aj+b),
+            \qquad
+            \tfrac12\lVert w^{(\alpha,\beta)}\rVert_2^2 =\tfrac12\sum_{j=0}^{\ell-1}h(aj+b).
+          \label{eq:twoterms}
+        \end{equation}
+        Assume $1\leq\ell\leq p$. We zero-pad $y$ to length $p$, writing $\tilde y\in\R^p$ with
+        $\tilde y_j=y_j$ for $j<\ell$ and $0$ otherwise, and let
+        $\mathds{1}_\ell\in\R^p$ be the indicator of $\{0,\dots,\ell-1\}$.
+
+        \begin{definition}[Decimation]
+            \label{def:decimation}
+            For $a\in\Z/p\Z$ and $u\in\R^p$, the {decimation} $D_a u\in\R^p$
+            is the fiber-sum $(D_a u)_k:=\sum_{j:\,aj\equiv k\ (p)}u_j$. When
+            $\gcd(a,p)=1$ the map $j\mapsto aj$ is a bijection and $D_a$ permutes
+            the entries of $u$; for general $a$ it accumulates them.
+        \end{definition}
+
+        For every $a\in\Z/p\Z$, including $a=0$ and non-invertible $a$, reindexing by $k=aj\bmod p$ gives
+        \[
+            (D_a\tilde y\star f)_b=\sum_{k}(D_a\tilde y)_k\,f(k+b) =\sum_{j=0}^{p-1}\tilde y_j\,f(aj+b) =\langle y,w^{(\gamma^a,\gamma^b)}\rangle,
+        \]
+        and likewise $(D_a\mathds{1}_\ell\star h)_b=\lVert w^{(\gamma^a,\gamma^b)}\rVert_2^2$. For a fixed $a$, the whole score vector $(S(\gamma^a,\gamma^b))_b$ is therefore obtained at once.
+        
+    \subsection{The FFT form of the score}
+        \label{subsec:fftform}
+        \begin{theorem}[FFT form of the score]
+            \label{thm:fftscore}
+            For every $a\in\Z/p\Z$, the score vector $(S(\gamma^a,\gamma^b))_b$ equals
+            \[
+                S(a,\cdot) = \IDFT\!\bigl(\overline{\DFT(D_a\tilde y)}\cdot\DFT(f)\bigr)
+                -\tfrac12\, \IDFT\!\bigl(\overline{\DFT(D_a\mathds{1}_\ell)}\cdot\DFT(h)\bigr).
+            \]
+        \end{theorem}
+        \begin{proof}
+            By the derivation above, $S(a,\cdot)=D_a\tilde y\star f
+            -\tfrac12\,D_a\mathds{1}_\ell\star h$. Applying the correlation theorem (\cref{thm:correlation}) to each term gives the stated expression. 
+        \end{proof}
+
+        \begin{remark}
+            \label{rem:quad_fft}
+            The second term cannot be dropped. By the identity above, it equals $\tfrac12\lVert w^{(\gamma^a,\gamma^b)}\rVert_2^2$, the profile energy, which depends on the candidate since $\ell<p$; without it, the correlation alone favors heavy profiles (\cref{rem:quadratic}). It does not depend on $y$, so it can be precomputed (\cref{subsec:complexity}).
+        \end{remark}
+
+        \Cref{alg:fft} summarizes the search for one position.
+
+        \begin{algorithm}[H]
+            \caption{FFT-based search, one position}
+            \label{alg:fft}
+            \begin{algorithmic}[1]
+                \Statex \textbf{Precomputation (once, field-only):}
+                \State tables $k\mapsto\gamma^k$ and $x\mapsto\log_\gamma x$;\quad $f(k)\gets\wt(\gamma^k)$,\ $h\gets f^2$
+                \State $\hat f\gets\DFT(f)$,\ $\hat h\gets\DFT(h)$,\ $\mathds{1}_\ell\gets$ indicator of $\{0,\dots,\ell-1\}$
+                \Statex \textbf{Per position:}
+                \Require observation $y\in\R^\ell$; candidate exponents
+                       $\mathcal C\subseteq\Z/p\Z$ ($\mathcal C=\Z/p\Z$, for a full search).
+                \Ensure a maximizer $(\widehat\alpha,\widehat\beta)$ of $S$           over $\{\gamma^a:a\in\mathcal C\}\times\F_{2^m}^\times$.
+                \State $\tilde y\gets(y,0,\dots,0)\in\R^p$;\ $S^\star\gets-           \infty$
+                \For{$a\in\mathcal C$}
+                  \State $z_y\gets D_a\tilde y$,\ $z_1\gets D_a\mathds{1}_\ell$
+                         \Comment{\cref{def:decimation}}
+                  \State $S_a\gets\IDFT\bigl(\overline{\DFT(z_y)}\cdot\hat f
+                          -\tfrac12\,\overline{\DFT(z_1)}\cdot\hat h\bigr)$
+                         \Comment{\cref{thm:fftscore}}
+                  \State $b\gets\argmax_b S_a[b]$ \Comment{ties: smallest $b$}
+                  \If{$S_a[b]>S^\star$} $S^\star\gets S_a[b]$;\
+                         $(\hat\alpha,\hat\beta)\gets(\gamma^{a},\gamma^{b})$
+                  \EndIf
+                \EndFor
+                \State \Return $(\hat\alpha,\hat\beta)$
+            \end{algorithmic}
+        \end{algorithm}
+
+    \subsection{Computation and complexity}
+        \label{subsec:complexity}
+        Let $\mathcal C\subseteq\Z/p\Z$ be a nonempty set of candidate exponents for $\alpha=\gamma^a$, and recall that $1\leq\ell\leq p$. For each $a\in\mathcal C$, \cref{thm:fftscore} gives the scores of all $\beta\in\F_{2^m}^\times$ at once.
+
+        \paragraph{Cost per candidate exponent.}
+            For a fixed $a$, let $E_a:=D_a\mathds{1}_\ell\star h$, so that
+            \[
+                S_a=\IDFT\!\bigl(\overline{\DFT(D_a\tilde y)}\cdot\hat f\bigr)-\tfrac12E_a .
+            \]
+            The decimations $D_a\tilde y$ and $D_a\mathds{1}_\ell$ are formed in $\mathcal{O}(p)$ operations by accumulating the entries with the same index modulo $p$, for every $a$. \Cref{alg:fft} then uses three transforms of length $p$, or two when $E_a$ is available, each of cost $\mathcal{O}(p\log p)$ (\cref{rem:rader}); the pointwise products and the selection of a maximum cost $\mathcal{O}(p)$. All $p$ scores associated with $a$ are thus obtained in $\mathcal{O}(p\log p)$ operations.
+
+        \paragraph{Cost per position.}
+            Searching $\mathcal C\times\F_{2^m}^\times$ costs $\mathcal{O}(|\mathcal C|\,p\log p)$ operations per observed position, against $\mathcal{O}(|\mathcal C|\,p\,\ell)$ for a direct evaluation of the same scores. For the full search $\mathcal C=\Z/p\Z$, this is $\mathcal{O}(p^2\log p)$ instead of $\mathcal{O}(p^2\ell)$, a gain of order $\ell/\log_2p$: about $11$ for \texttt{mceliece348864} ($\ell=128$, $p=4095$) and $20$ for $m=13$ ($\ell=256$, $p=8191$). The field tables, $\hat f$ and $\hat h$ are computed once and shared by all positions.
+
+        \paragraph{Precomputed energies.}
+            The vector $E_a$ depends on $a$ and $\ell$ but not on $y$. It can be computed when $a$ is processed, or once for all positions: precomputing $E_a$ for every $a\in\mathcal C$ costs $\mathcal{O}(|\mathcal C|\,p\log p)$ operations and $|\mathcal C|\,p$ stored values, that is $p^2$ values for a full search, about $1.7\cdot10^{7}$ for $m=12$ and $6.7\cdot10^{7}$ for $m=13$ ($0.13$ and $0.54$~GB in double precision).
+
+        \paragraph{Memory.}
+            Processing the candidate exponents successively, we keep only the current score vector and the best pair found so far. Let $b_{\mathrm{num}}$ be the number of bits of a stored real value. The power and logarithm tables use $\mathcal{O}(mp)$ bits, and $f$, $h$, their transforms, the observation and the temporary vectors use $\mathcal{O}(b_{\mathrm{num}}(p+\ell))$ bits, so one position is processed with
+            \[
+                \mathcal{O}\bigl(mp+b_{\mathrm{num}}(p+\ell)\bigr) =\mathcal{O}\bigl((m+b_{\mathrm{num}})\,p\bigr)\ \text{bits}.
+            \]
+        Caching all vectors $E_a$ adds $\mathcal{O}(b_{\mathrm{num}}|\mathcal C|p)$ bits, as would retaining every score. Positions are processed one at a time, so their observations need not be stored simultaneously.
+
+        \paragraph{The element $\alpha=0$ and ties.}
+            The exponent $a=0$ represents $\alpha=1$ and is part of the FFT search. The element $\alpha=0$ has no logarithm; its profile $w^{(0,\beta)}=(\wt(\beta),0,\dots,0)$ (\cref{subsec:leakage}) gives
+            \[
+                S(0,\beta)=y_0\,\wt(\beta)-\tfrac12\wt(\beta)^2,
+            \]
+            which is maximized by the elements $\beta$ whose weight $r\in\{1,\dots,m\}$ is closest to $y_0$. A search over the whole field compares this branch, of cost $\mathcal{O}(m)$, with the FFT maximum.
+
+            
+        For $\alpha=0$ and for $\alpha=1$, whose profile is constant, equal to $\wt(\beta)$, the leakage depends on $\beta$ only through $\wt(\beta)$: the $\binom{m}{\wt(\beta)}$ elements of the same weight have the same score, and no decoder can determine $\beta$ at these positions. Such positions act as evaluation errors for the recovery of $g$ (\cref{sec:recovery}). Exact ties also occur whenever a non-primitive $\alpha$ has competitors, which \cref{thm:identifiability} does not exclude; \cref{alg:fft} then returns the maximizer selected by its tie rule. For $m=13$, where $p$ is prime, every $\alpha\notin\{0,1\}$ is primitive and identifiable from length $25$ on (\cref{rem:scope}), so without noise only these two positions can be decoded incorrectly.
+
+        In exact arithmetic, \cref{thm:fftscore} is an identity. In floating point, the FFT and direct score vectors differ only by rounding errors: at most $3\cdot10^{-11}$ in our checks over every $a\in\Z/p\Z$, including $a=0$ and non-invertible $a$, for $m\in\{4,5,6,8\}$ and $m=12$, and over sampled exponents for $m=13$. Near-tied candidates can be rechecked directly, at cost $\mathcal{O}(\ell)$ each. Our implementation searches $\mathcal C=\Z/p\Z$ and omits the branch $\alpha=0$; a support element $\alpha=0$ is therefore always decoded incorrectly and counts as an evaluation error in \cref{sec:experiments}.
+
+    
+
+\section{Secret key reconstruction}
+    \label{sec:recovery}
+    The FFT decoder returns, for each observed position $i$, an estimate $(\widetilde\alpha_i,\widetilde\beta_i)$, which may be wrong. We keep the index $i$, which is also the index of the corresponding public column. For a correctly decoded position, $(\widetilde\alpha_i,\widetilde\beta_i)= (\alpha_i,\beta_i)$, hence $\widetilde\beta_i=g(\widetilde\alpha_i)^{-2}$. We reconstruct $(g,\mathcal{L})$ in two steps: $g$ by interpolation with errors, that is, Reed--Solomon decoding~\cite{bernstein2024}, which tolerates a bounded number of erroneous evaluations, and then $\mathcal{L}$ by a change of basis on the public key.
+
+    \subsection{Recovering the Goppa polynomial \texorpdfstring{$g$}{g}}
+        \label{subsec:recoverg}
+        For each estimated pair, let $x_i=\widetilde\alpha_i$, $v_i=\widetilde\beta_i^{\,-2^{m-1}}$ and $u_i=v_i-x_i^t$. Since $z\mapsto z^{2^m}$ is the identity on $\F_{2^m}$, a correct pair gives $v_i=g(\alpha_i)^{2^m}=g(x_i)$, hence $u_i=r(x_i)$, where $g(z)=z^t+r(z)$ and $\deg r<t$. An erroneous pair need not give an erroneous evaluation: a position decoded as another valid pair $(\alpha_k,g(\alpha_k)^{-2})$ gives a correct evaluation of $g$ at a wrong index. We therefore count evaluation errors, $u_i\neq r(x_i)$, separately from pair errors.
+
+        Interpolation requires distinct abscissae. When several positions give the same $x_i$, we keep the estimate with the highest score, breaking ties by the smallest position index, and record its position; $n_{\mathrm{pairs}}$ denotes the number of retained pairs. The bound $e_{\max}$ is fixed without knowledge of the true errors, as $e_{\max}=\lfloor(n_{\mathrm{pairs}}-t)/2\rfloor$.
+        
+        
+
+        \begin{algorithm}[H]
+            \caption{Polynomial reconstruction by interpolation with errors}
+            \label{alg:recoverg}
+            \begin{algorithmic}[1]
+                \Require $n_{\mathrm{pairs}}$ pairs with distinct $x_i$ and $\widetilde\beta_i\neq0$, and $e_{\max}\geq0$ with $n_{\mathrm{pairs}}\geq t+2e_{\max}$.
+                \Ensure A monic polynomial $\widehat g$ of degree $t$, or $\bot$.
+                \State $u_i\gets\widetilde\beta_i^{-2^{m-1}}-x_i^t$ for each $i$
+                \State Solve for monic $E(z)$ of degree $e_{\max}$ and $Q(z)$ of degree $<t+e_{\max}$ such that $Q(x_i)=u_iE(x_i)$ for every $i$
+                \If{the linear system is inconsistent or $E\nmid Q$}
+                    \State \Return $\bot$
+                    \EndIf
+                    \State $r\gets Q/E$
+                    \If{$\deg r\geq t$ or $\#\{i:r(x_i)\neq u_i\}>e_{\max}$}
+                    \State \Return $\bot$
+                \EndIf
+                \State \Return $\widehat g(z)\gets z^t+r(z)$
+            \end{algorithmic}
+        \end{algorithm}
+        
+    \begin{proposition}[Correctness of \cref{alg:recoverg}]\label{prop:correct-reconstruct}
+        Let $n_{\mathrm{pairs}}$ pairs with distinct $x_i$ and $\widetilde\beta_i\neq0$ be given, and let $e_{\max}\geq0$ with $n_{\mathrm{pairs}}\geq t+2e_{\max}$. If a polynomial $r_0$ of degree less than $t$ satisfies $u_i=r_0(x_i)$ for all but at most $e_{\max}$ indices $i$, then \cref{alg:recoverg} returns $z^t+r_0(z)$.
+    \end{proposition}
+    
+    \begin{proof}
+        Let $F$ be the set of indices with $u_i\neq r_0(x_i)$, of size $e\leq e_{\max}$. The product $\prod_{i\in F}(z-x_i)$, multiplied by any monic polynomial of degree $e_{\max}-e$, is a monic $E$ of degree $e_{\max}$, and $(E,Er_0)$ solves the linear system: both sides vanish at $x_i$ for $i\in F$, and agree elsewhere. Conversely, let $(E,Q)$ be any solution. At each of the $n_{\mathrm{pairs}}-e$ indices outside $F$, $Q(x_i)=u_iE(x_i)=r_0(x_i)E(x_i)$, so $Q-Er_0$, of degree less than $t+e_{\max}$, has at least $n_{\mathrm{pairs}}-e\geq t+e_{\max}$ distinct roots and is zero. Hence $E$ divides $Q$, $r=Q/E=r_0$ has degree less than $t$, and $r(x_i)\neq u_i$ only for the $e\leq e_{\max}$ indices of $F$, so the algorithm returns $z^t+r_0$.
+    \end{proof}
+
+    A returned candidate must also be checked for irreducibility before it is used as a Classic McEliece Goppa polynomial.
+    
+    The linear system we need to solve has $t+2e_{\max}\leq n_{\mathrm{pairs}}$ unknown coefficients. Ordinary dense elimination costs $\mathcal{O}(n_{\mathrm{pairs}}^3)$ field operations. Specialized interpolation algorithms can give a quadratic field-operation bound~\cite{bernstein2024}. Our implementation uses the equivalent rational-reconstruction formulation of~\cite{bernstein2024}.
+
+
+    \begin{proposition}
+        \label{prop:nmin}
+        Assume the evaluation points are distinct and each evaluation is erroneous independently with probability $1-\rho$. Let $e_{\max}=\lfloor(n_{\mathrm{pairs}}-t)/2\rfloor\geq0$. The probability that the error count lies within the unique-decoding radius is
+        \[
+            \sum_{j=0}^{e_{\max}}\binom{n_{\mathrm{pairs}}}{j}(1-\rho)^j\rho^{n_{\mathrm{pairs}}-j}.
+        \]
+    \end{proposition}
+    
+    \begin{proof}
+        The number of errors has distribution $\operatorname{Bin}(n_{\mathrm{pairs}},1-\rho)$. Summing its probability mass over the admissible counts gives the result.
+    \end{proof}
+
+    Ignoring the floor, the expected-count condition is $n_{\mathrm{pairs}}(2\rho-1)\geq t$. For $t=128$ and $\rho=0.95$, this gives $n_{\mathrm{pairs}}\geq142.22$. With the floor in the actual radius, $n_{\mathrm{pairs}}=144$ is the first integer for which $0.05\,n_{\mathrm{pairs}}\leq\lfloor(n_{\mathrm{pairs}}-128)/2\rfloor$.
+    This expected-count condition is weak: for $n_{\mathrm{pairs}}=144$ the probability of \cref{prop:nmin} is only $0.70$, and $n_{\mathrm{pairs}}\geq158$ is needed to reach $0.99$.
+
+        
+
+    \begin{remark}
+        \label{rem:dependent}
+        \Cref{prop:nmin} concerns the interpolation error count under independent, identically distributed evaluation errors. Bear in mind that this is not a formula for full attack success. Independent sample noise does not imply equal decoding probabilities at different positions. With position-dependent correct-evaluation probabilities $\rho_i$, the error-count probability is
+        \[
+            \Pr(E=e)=[z^e]\prod_{i=1}^{n_{\mathrm{pairs}}} \bigl(\rho_i+(1-\rho_i)z\bigr).
+        \]
+        Meeting an expected-count condition alone does not imply a high recovery probability. A detailed explanation of our formula can be found in Appendix \ref{app:dependent-errors}. 
+    \end{remark}
+
+    \subsection{Recovering the support \texorpdfstring{$\mathcal{L}$}{L} and memory cost}
+        \label{subsec:recoverl}
+        The support must be recovered at all $n$ positions, including those that were not observed or were decoded incorrectly. We exploit $\Hpub=(I_{mt}\mid T)$. Let $\mathrm{Bin}:\F_{2^m}\to\F_2^m$ be the coordinate map in the polynomial basis, and define
+        \begin{equation}
+            \Phi_g(\alpha):=\bigl(\mathrm{Bin}(g(\alpha)^{-1}), \mathrm{Bin}(\alpha\,g(\alpha)^{-1}),\dots, \mathrm{Bin}(\alpha^{t-1}g(\alpha)^{-1})\bigr)\in\F_2^{mt},
+            \label{eq:phig}
+        \end{equation}
+        the binary expansion of the parity-check column~\eqref{eq:parity} associated with $\alpha$.
+
+        \begin{proposition}
+            \label{prop:phi_inj}
+            Let $t\geq 2.$ $\Phi_g$ is injective on $\{\alpha\in\F_{2^m}:g(\alpha)\neq0\}$.
+        \end{proposition}
+        
+        \begin{proof}
+            If $\Phi_g(\alpha)=\Phi_g(\alpha')$, the first block gives
+            $g(\alpha)=g(\alpha')$; the second gives $\alpha\,g(\alpha)^{-1}=
+            \alpha'\,g(\alpha')^{-1}$, hence $\alpha=\alpha'$.
+        \end{proof}
+
+
+        The leakage concerns $\Hpriv$, but the positions are column indices shared by $\Hpriv$, by the secret binary matrix $\widehat H$ and by $\Hpub$: column $j$ of each corresponds to the same support element $\alpha_j$. A correctly decoded position $j$ therefore gives the secret column $\widehat H[:,j]=\Phi_g(\alpha_j)$ together with the known public column $\Hpub[:,j]$. Write $\Hpub=S\widehat H$ with $S\in\F_2^{mt\times mt}$ invertible, so that $\widehat H=M\Hpub$ with $M=S^{-1}$. If $J$ is a set of $mt$ correctly decoded positions with $\Hpub[:,J]$ invertible, then $\widehat H[:,J]=M\Hpub[:,J]$ determines $M=\widehat H[:,J]\,(\Hpub[:,J])^{-1}$, and $M\Hpub$ recovers $\widehat H$ at all $n$ positions. Each $\alpha_j$ is then read off from $\widehat H[:,j]$: its first two field blocks are $g(\alpha_j)^{-1}\neq0$ and $\alpha_jg(\alpha_j)^{-1}$, so $\alpha_j$ is their quotient, as in~\cite{dragoi2025}, and the remaining blocks are checked. This reconstruction principle also appears in~\cite{vallet2025}. Only the values $\alpha_j$ at the selected positions are used; $\beta_j$ plays no further role once $g$ is known.
+
+
+        \begin{algorithm}[H]
+            \caption{Support reconstruction from indexed estimates}\label{alg:recoverl}
+            \begin{algorithmic}[1]
+                \Require Monic irreducible $g$ of degree $t\geq2$, public matrix $\Hpub$, index set $I\subseteq\{0,\ldots,n-1\}$ and estimates $(\widetilde\alpha_i)_{i\in I}$.
+                \Ensure A consistent ordered support $\widehat{\mathcal L}$, or $\bot$.
+                \State Select an ordered subset $J=(j_1,\ldots,j_{mt})$ of $I$ by pivoting
+                $\Hpub[:,I]$ over $\F_2$.
+                \If{fewer than $mt$ independent columns exist} \State \Return $\bot$ \EndIf
+                \State $M_J\gets[\Phi_g(\widetilde\alpha_{j_1})\mid\cdots\mid
+                \Phi_g(\widetilde\alpha_{j_{mt}})]$
+                \If{$M_J$ is singular} \State \Return $\bot$ \EndIf
+                \State $M\gets M_J(\Hpub[:,J])^{-1}$; $\widehat H\gets M\Hpub$
+                \For{$j=0$ \textbf{to} $n-1$}
+                \State Parse $\widehat H[:,j]$ into field blocks $(c_0,\ldots,c_{t-1})$.
+                \If{$c_0=0$} \State \Return $\bot$ \EndIf
+                \State $\widehat\alpha_j\gets c_1/c_0$
+                \If{$g(\widehat\alpha_j)c_0\ne1$ or $c_r\ne\widehat\alpha_jc_{r-1}$ for some $2\leq r<t$}
+                \State \Return $\bot$
+                \EndIf
+                \EndFor
+                \If{the $\widehat\alpha_j$ are not pairwise distinct} \State \Return $\bot$ \EndIf
+                \State \Return $\widehat{\mathcal L}=(\widehat\alpha_0,\ldots,\widehat\alpha_{n-1})$
+            \end{algorithmic}
+        \end{algorithm}
+
+
+        \begin{proposition}\label{prop:support}
+            Suppose $g$ is the true Goppa polynomial, $\widetilde\alpha_i=\alpha_i$ for all $i\in I$, and $\operatorname{rank}(\Hpub[:,I])=mt$. Then \cref{alg:recoverl} returns the true ordered support $\mathcal L$.
+        \end{proposition}
+
+        \begin{proof}
+            Since the estimates are correct, $\Phi_g(\widetilde\alpha_i)=\widehat H[:,i] =S^{-1}\Hpub[:,i]$ for $i\in I$. As $\operatorname{rank}(\Hpub[:,I])=mt$, pivoting selects $J$ with $\Hpub[:,J]$ invertible, so $M_J=S^{-1}\Hpub[:,J]$ is invertible, $M=S^{-1}$ and $M\Hpub=\widehat H$. For every $j$, the column $\widehat H[:,j]=\Phi_g(\alpha_j)$ has blocks $c_r=\alpha_j^{\,r}g(\alpha_j)^{-1}$ with $c_0\neq0$; hence
+            $\widehat\alpha_j=c_1/c_0=\alpha_j$, every check succeeds, and the
+            $\widehat\alpha_j$ are distinct because the support elements are.
+        \end{proof}
+
+        In the attack, $I$ is the set of retained positions whose pair passes the consistency check $\widetilde\beta_i=\widehat g(\widetilde\alpha_i)^{-2}$ with the recovered $\widehat g$. This check removes the pairs with an erroneous evaluation, but not a position decoded as another valid pair $(\alpha_k,g(\alpha_k)^{-2})$, which passes it at a wrong index. Such a position matters only if it is selected in $J$; \cref{alg:recoverl} then typically fails a check and returns $\bot$. A returned support is always consistent with an invertible row transformation of $\Hpub$, but its equality with $\mathcal L$ is guaranteed only under the hypotheses of \cref{prop:support}. In particular, $|I|\geq mt$ is necessary but does not imply that $\Hpub[:,I]$ has full rank. The attack makes a single pass, without retries, list decoding or additional observations.
+
+        \begin{remark}
+            Binary linear algebra costs $\mathcal O((mt)^3+n(mt)^2)$ bit operations for the selection of $J$, the inversion and the reconstruction of $\widehat H$. Constructing and checking the field columns costs $\mathcal O(t)$ field operations per column with Horner evaluation of $g$ and successive multiplications, hence $\mathcal O(nt)$ field operations in total, counting an inversion as one field operation.
+        \end{remark}
+        
+
+        \paragraph{Memory.}
+            If $\widehat H=M\Hpub$ is formed and stored in full, the change-of-basis matrices and the reconstructed matrix occupy $\mathcal{O}((mt)^2+mtn)$ bits. Alternatively, each column $M\Hpub[:,j]$ can be computed, checked and discarded before the next one, which needs $\mathcal{O}((mt)^2+mt)$ bits of working storage besides the public key, the retained estimates and the recovered support, which takes $\mathcal{O}(nm)$ bits. No table indexed by the field elements is needed.
+
+
+        \subsection{Scoring after recovery of the Goppa polynomial}
+            \label{subsec:known-g}
+            Once $g$ is known, the pair at a position is determined by $\alpha$ alone, since $\beta=g(\alpha)^{-2}$; Vallet et al.~\cite{vallet2025} exploit the same restriction. For $\alpha\in\F_{2^m}$, let $w_g^{(\alpha)}:=w^{(\alpha,g(\alpha)^{-2})}$, with the convention $0^0=1$ of \cref{subsec:leakage}; it is well defined since $g$, irreducible of degree $t\geq2$, has no root in $\F_{2^m}$. By \cref{prop:mle}, the maximum-likelihood estimate of $\alpha$ under the Gaussian model maximizes
+            \[
+                S_g(\alpha)=\langle y,w_g^{(\alpha)}\rangle-\tfrac12\lVert w_g^{(\alpha)}\rVert_2^2 .
+            \]
+            The search space has $2^m$ candidates instead of about $p^2$. After evaluating $g$ on $\F_{2^m}$ once, each profile is computed in $\mathcal O(\ell)$ field operations, so a direct search costs $\mathcal O(2^m\ell)$ operations per position and $\mathcal O(2^m)$ memory when streamed; up to constant factors, this is about $p\log_2p/\ell\approx400$ times less than the FFT search of \cref{sec:fft} for our parameters. The constraint also removes the ambiguity of \cref{subsec:complexity} at $\alpha\in\{0,1\}$, where $\beta$ is now determined by $\alpha$.
+
+            This suggests a two-phase attack: the FFT search on enough positions to recover $g$, about $t+2e_{\max}$ rather than the $mt$ needed for the support, then the constrained score on the other positions, which supplies further indexed estimates for \cref{alg:recoverl}. We describe this variant but do not evaluate it in \cref{sec:experiments}.
+
+\section{Experimental Evaluation}
+    \label{sec:experiments}
+
+    \subsection{Setup}
+        \label{subsec:setup}
+        The implementation is in Python with \texttt{numpy} (FFT and linear algebra), \texttt{galois} (finite-field arithmetic and polynomials) and \texttt{joblib} (parallelism over positions); the reported runs use \texttt{numpy}~2.4.4, \texttt{galois}~0.4.11 and \texttt{joblib}~1.5.3.
+
+        \paragraph{Parameters.}
+            We use two parameter sets, with the defining polynomial $\pi$ and the primitive element $\gamma$ fixed by the implementation: \texttt{mceliece348864} ($m=12$, $t=64$, $n=3488$), with $\pi=X^{12}+X^3+1$ and $\gamma=X+1$; here $X$ has order $45$ and is not primitive. \texttt{mceliece6688128} ($m=13$, $t=128$, $n=6688$), with $\pi=X^{13}+X^4+X^3+X+1$ and $\gamma=X$, which is primitive.
+
+        \paragraph{Key generation.}
+            The Goppa polynomial $g$ is drawn as a random monic polynomial of degree $t$ over $\F_{2^m}$, rejected until irreducible. The support $\mathcal L$ is drawn as $n$ distinct elements of $\F_{2^m}$, uniformly and without replacement, subject to $g(\alpha_i)\neq0$; since $g$ is irreducible of degree $t\geq2$, this excludes no element on that account, so $\mathcal L$ may contain $0$. The systematic form $(I_{mt}\mid T)$ is obtained by Gaussian elimination, redrawing when the left block is singular.
+
+        \paragraph{Observations and search.}
+            For each position $i$ we form the noiseless weights $\wt(\alpha_i^{\,j}\beta_i)$ with $\beta_i=g(\alpha_i)^{-2}$, $0\leq j<\ell$, and add independent $\mathcal N(0,\sigma^2)$ noise drawn with \texttt{numpy}; the reported runs fix the \texttt{numpy} seed. The decoder searches $\mathcal C=\Z/p\Z$, that is $\alpha=\gamma^a$ for every $a\in\Z/p\Z$; this covers all nonzero $\alpha$, with $a=0$ giving $\alpha=1$, but not $\alpha=0$, which has no discrete logarithm. A support element equal to $0$ is therefore always mis-decoded and is corrected only by the change-of-basis reconstruction (\cref{subsec:recoverl}), as are the ambiguous positions of \cref{subsec:complexity}.
+
+        \paragraph{Numerical details.}
+            All vectors are in double precision. The transforms use \texttt{numpy.fft}, whose convention $\widehat u_k=\sum_j u_j\,e^{-2\pi ijk/p}$ matches \cref{def:dft}; the score is evaluated as $\IDFT(\overline{\DFT(\cdot)}\,\widehat f-\tfrac12\, \overline{\DFT(\cdot)}\,\widehat h)$, following \cref{thm:fftscore}. Rounding makes \cref{thm:fftscore} an identity only up to about $10^{-11}$ (\cref{subsec:complexity}), well below the score gaps that matter, and near-tied candidates can be rechecked directly. Success means $\widehat g=g$ and $\widehat{\mathcal L}=\mathcal L$ at every position.
+
+    \subsection{Results}
+        \label{subsec:results}
+        \paragraph{Noiseless pair recovery.}
+            At $\sigma=0$, the decoder is exact except at positions whose support element $\alpha$ is non-primitive: in the reported \texttt{mceliece348864} run, two estimates are incorrect, with $\alpha$ of multiplicative orders $3$ and $5$, and none has a primitive $\alpha$, in agreement with \cref{thm:identifiability}. At both positions the decoder returns the correct $\alpha$ but an incorrect $\beta$, which exhibits a genuine collision in $\beta$ at length $\ell=128$ for these non-primitive $\alpha$. A short multiplicative order does not by itself force a collision, but here the collisions are observed directly. For \texttt{mceliece6688128} at most one estimate is incorrect, at the position where $\alpha\in\{0,1\}$: among nonzero elements, $m=13$ has a single non-primitive multiplier, $\alpha=1$, whereas $m=12$ has $4095-\varphi(4095)=4095-1728=2367$. A support element equal to $0$ is handled only by the reconstruction (\cref{subsec:recoverl}).
+
+        These few errors are below the decoding radius and are corrected by the change-of-basis reconstruction, so the full key is still recovered: pair errors do not imply full-key failure. At low noise the error count is dominated by this key-dependent structural floor of non-primitive-$\alpha$ collisions, to which the noise adds further errors; two keys therefore need not show the same count at a given $\sigma$.
+
+        \paragraph{Noise sweep.}
+            \Cref{tab:sweep} reports single-run outcomes with the corrected support reconstruction and a blind choice of $e_{\max}$ (\cref{subsec:recoverg}): the decoding radius is never set from the true error count. The empirical pair accuracy is $\widehat\rho=1-\mathrm{errors}/n_{\mathrm{pairs}}$, and the number of correct pairs is $n_{\mathrm{pairs}}-\mathrm{errors}$, a ground-truth diagnostic not available to the attacker. Full-key recovery needs at least $mt$ correctly indexed support estimates whose public columns have rank $mt$.
+
+        \begin{table}[H]
+            \centering
+            \footnotesize
+            \caption{Single-run noise-sweep outcomes. $e_{\max}$ is the blind decoding radius actually used; the number of correct pairs is $n_{\mathrm{pairs}}-\mathrm{errors}$.
+            Left: \texttt{mceliece348864} ($m=12$, $n_{\mathrm{pairs}}=968$, $mt=768$);
+            right: \texttt{mceliece6688128} ($m=13$, $n_{\mathrm{pairs}}=1864$, $mt=1664$).}
+            \label{tab:sweep}
+            \begin{minipage}[t]{0.49\textwidth}\centering
+                \begin{tabular}{ccccc}
+                \toprule
+                $\sigma$ & $\widehat\rho$ & errors & $e_{\max}$ & attack \\
+                \midrule
+                0.50 & 0.9969 & 3   & 10  & success \\
+                1.00 & 0.9959 & 4   & 10  & success \\
+                1.50 & 0.9845 & 15  & 20  & success \\
+                2.00 & 0.9618 & 37  & 40  & success \\
+                2.30 & 0.9008 & 96  & 160 & success \\
+                2.40 & 0.8791 & 117 & 160 & success \\
+                2.50 & 0.8605 & 135 & 160 & success \\
+                \midrule
+                3.00 & 0.6364 & 352 & 429 & fail \\
+                3.50 & 0.3502 & 629 & 418 & fail \\
+                \bottomrule
+                \end{tabular}
+            \end{minipage}\hfill
+            \begin{minipage}[t]{0.49\textwidth}\centering
+                \begin{tabular}{ccccc}
+                \toprule
+                $\sigma$ & $\widehat\rho$ & errors & $e_{\max}$ & attack \\
+                \midrule
+                0.50 & 0.9995 & 1   & 10 & success \\
+                1.50 & 0.9995 & 1   & 10 & success \\
+                2.50 & 0.9995 & 1   & 10 & success \\
+                3.00 & 0.9989 & 2   & 10 & success \\
+                3.50 & 0.9802 & 37  & 40 & success \\
+                \midrule
+                4.00 & 0.8766 & 230 & 844 & fail \\
+                4.50 & 0.6883 & 581 & 812 & fail \\
+                5.00 & 0.4796 & 970 & 787 & fail \\
+                \bottomrule
+                \end{tabular}
+            \end{minipage}
+        \end{table}
+
+        The last successful and first unsuccessful noise levels are $2.5$ and $3.0$ for $m=12$, and $3.5$ and $4.0$ for $m=13$. These single-run outcomes do not estimate a probabilistic threshold. Both first failures occur where the correct pairs drop below $mt$: $968-352=616<768$ at $m=12,\sigma=3.0$, and $1864-230=1634<1664$ at $m=13,\sigma=4.0$. With the public-column pivoting of \cref{alg:recoverl}, the reconstruction succeeds at every noise level for which enough correct pairs remain, including $\sigma=2.4$ and $2.5$ for $m=12$.
+
+        \paragraph{Profile separation.}
+            For a general length $\ell$, define
+            \[
+                d_{\mathrm{prim}}(\ell)= \min_{\substack{(\alpha,\beta)\ne(\alpha',\beta')\\ \alpha,\alpha'\ \mathrm{primitive},\ \beta,\beta'\ne0}} \|w^{(\alpha,\beta)}-w^{(\alpha',\beta')}\|_2.
+            \]
+            For an unrestricted nonzero-pair decoder, also consider the minimum from a primitive reference to all nonzero competitors,
+            \[
+                d_{\mathrm{prim}\to\mathrm{all}}(\ell)= \min_{\substack{\alpha\ \mathrm{primitive},\ \beta\ne0\\ (\alpha',\beta')\in(\F_{2^m}^\times)^2\setminus\{(\alpha,\beta)\}}} \|w^{(\alpha,\beta)}-w^{(\alpha',\beta')}\|_2.
+            \]
+            These quantities have different competitor domains. For two distinct profile vectors separated by distance $d>0$, the Gaussian model gives
+            \[
+                \Pr(S(w')\geq S(w)\mid w)=Q(d/(2\sigma)), \qquad Q(x)=1-\Phi(x).
+            \]
+            Indeed, with $\delta=w'-w$, the score difference is $\langle\varepsilon,\delta\rangle-\|\delta\|_2^2/2$ and $\langle\varepsilon,\delta\rangle\sim\mathcal N(0,\sigma^2d^2)$. The total decoding probability also depends on the number and arrangement of competing profiles.
+
+            We estimate these minima by sampling, since an exhaustive search over the $p\,\varphi(p)$ primitive pairs is infeasible; a sampled minimum is an upper bound on the true one, and it depends on the sample. Profiles are integer vectors, so squared distances are integers. Over several seeds, with $3000$ primitive references and $20000$ competitors each, the smallest values we observe are of order $d_{\mathrm{prim}}\approx7$ for \texttt{mceliece348864} ($\ell=128$) and $d_{\mathrm{prim}}\approx17$ for \texttt{mceliece6688128} ($\ell=256$); the two competitor domains give comparable values. Truncating the same profiles to a shorter $\ell$, with the field and candidates fixed, only decreases these distances. For a single competitor at distance $d$, the Gaussian model gives an error probability $Q(d/2\sigma)$: of order $0.07$ at $d\approx7$, $\sigma=2.5$ (as for $m=12$), and of order $0.005$ at $d\approx17$, $\sigma=3.5$ (as for $m=13$). These are per-competitor bounds; the decoder's error rate grows with the number of competitors, which is why the attack tolerates them only up to the levels of \cref{tab:sweep}.
+
+        \begin{remark}[Reconstruction failures]\label{rem:anomaly}
+            With the public-column pivoting of \cref{alg:recoverl}, the support stage no longer fails when enough correct pairs are available: in every reported run, including $m=12$ at $\sigma=2.4$ and $2.5$, the correctly indexed public columns had rank $mt$ and the full support was recovered. Pivoting the candidate matrix $\Phi_g(\widetilde\alpha)$ instead of $\Hpub[:,I]$ could select a singular public submatrix and fail even with enough correct pairs; \cref{alg:recoverl} pivots the public columns, which avoids this.
+
+            The failures in \cref{tab:sweep} are then accounted for without any rank anomaly. At the first failing level the correct pairs drop below $mt$ (\cref{subsec:results}), so fewer than $mt$ correctly indexed columns exist; at higher noise the number of erroneous evaluations also exceeds the blind decoding radius $\lfloor(n_{\mathrm{pairs}}-t)/2\rfloor$, so $\widehat g$ itself is not recovered. The only remaining support-stage failure mode is a position that passes the consistency check $\widetilde\beta=\widehat g(\widetilde\alpha)^{-2}$ while carrying a valid pair at a wrong index; it matters only if selected among the $mt$ pivots, and \cref{alg:recoverl} then returns $\bot$ at its first failed column check. This was not observed in the reported runs. The implementation records, per run, the number of retained pairs, the number of clean indexed support values, the rank of the clean public columns, and the first failed check.
+        \end{remark}
+
+        \paragraph{Structural validation.}
+            We enumerate collisions among primitive pairs. Two distinct pairs collide at length $\ell$ if their first $\ell$ weights agree. Write $\mathcal P=\{(\alpha,\beta):\alpha\text{ primitive},\ \beta\neq0\}$, so $|\mathcal P|=p\,\varphi(p)$, and measure collisions by the excess count
+            \[
+                C_\ell=|\mathcal P|-\bigl|\{w^{(\alpha,\beta)}:(\alpha,\beta)\in\mathcal P\}\bigr|,
+            \]
+            the number of primitive pairs beyond one representative per profile class, not the number of colliding pair-pairs. The enumeration is exhaustive over $\mathcal P$ and compares full length-$\ell$ profiles in the polynomial basis of the stated defining polynomial.
+
+            For \texttt{mceliece348864} ($m=12$), $C_{18}=0$, so \cref{cor:prefix-domain} (with bound $\max\{18,2m\}=24$) gives $\ell_0\leq24$; it does not give $\ell_0\leq18$. The $m=13$ sets share the defining polynomial $X^{13}+X^4+X^3+X+1$, so one enumeration covers all of them: $C_{18}=27$, realized as $27$ profile classes of size $2$, so the primitive pairs are not separated at length $18$; at length $25$, $C_{25}=0$, and since $p=8191$ is prime, \cref{rem:prime-domain} gives $\ell_0\leq25$. For $\Phi_{13}$, \cref{cor:exact-cyclotomic} gives exactly twelve pairs per class at every $\ell\geq24$, hence $589\,680$ profiles and $C_{256}=7\,076\,160-589\,680=6\,486\,480$, matching the length-$256$ entry.
+
+        \begin{table}[H]
+            \centering
+            \caption{Exhaustive primitive-versus-primitive enumeration. The collision count is the excess $C_\ell$; the $m=13$ rows use the common $m=13$ defining polynomial. Interpretations use the finite-prefix results of \cref{sec:identifiability}.}
+            \label{tab:idvalid}
+            \small
+            \begin{tabular}{lrrrl}
+                \toprule
+                Set & $\ell$ & Pairs tested & Collisions & Interpretation\\
+                \midrule
+                \texttt{mceliece348864} & 18 & 7\,076\,160 & 0 &$\ell_0\leq24$\\
+                \texttt{mceliece6688128} & 18 & 67\,084\,290 & 27 & Not separated\\
+                \texttt{mceliece6688128} & 25 & 67\,084\,290 & 0 & $\ell_0\leq25$\\
+                $\Phi_{13}$ ($m=12$) & 256 & 7\,076\,160 & 6\,486\,480 & Classes of size 12\\
+                \bottomrule
+            \end{tabular}
+        \end{table}
+
+    \subsection{Comparison with prior work}
+        \label{subsec:comparison}
+        \Cref{tab:comparison} compares attacks on the same syndrome-computation leakage. It distinguishes the observation supplied to the decoder, the recovery method and its evidence. Weight parity is used for candidate generation in \cite{bulois2025}, but integer weights are also used to verify candidates. Direct support extraction by row division already appears in \cite{dragoi2025,vallet2025}. Here we use this reconstruction principle with explicit hypotheses and full-column checks.
+
+        \begin{table}[H]
+            \caption{Comparison of syndrome-leakage attacks. Scope and evidence are separated
+            from computational costs.}\label{tab:comparison}
+            \scriptsize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.15}
+            \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{1.65cm}YYYY@{}}
+            \toprule
+            Feature & Dr\u{a}goi et al.~\cite{dragoi2025} & Vallet et al.~\cite{vallet2025}
+            & Bulois et al.~\cite{bulois2025} & This work\\
+            \midrule
+            Input & Classified integer weights & Noisy integer weights & Parity and integer-weight verification & Calibrated real samples\\
+            Noise treatment & Classification errors affect usable profiles & Primarily $\{-1,0,1\}$ errors; Gaussian motivation & Noisy parity recovery and verification & Independent Gaussian samples\\
+            Pair recovery & Exact matching / precomputed lookup & Profile filtering and correction & Recurrences, roots and linear algebra & Exhaustive Gaussian ML by FFT\\
+            Algebraic scope & Empirical distinguishability & Computational profile properties & Full-degree recovery; primitivity-based uniqueness & General search; primitive-reference theorem\\
+            Identifiability & Conjecture and experiments & Collision analysis & Sufficient condition & Stabilizer characterization and exact cyclotomic classes\\
+            Profile storage & Lookup table & Full profile collection & No exhaustive profile table required & No profile table; optional energy cache\\
+            Support step & Change of basis and row division & Exploits known $g$ and systematic columns & Algebraic key recovery & Change of basis and complete-column checks\\
+            Evidence & Microcontroller template attack & Hardware profiling and correction experiments & Simulations & Simulations; physical validation open\\
+            \bottomrule
+            \end{tabularx}
+        \end{table}
+
+        \begin{table}[H]
+            \caption{Costs by computational stage.}\label{tab:cost-comparison}
+            \small\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.2}
+            \begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.1cm}Y@{}}
+            \toprule
+            Stage & Time & Storage / qualification\\
+            \midrule
+            Direct Gaussian ML & $\mathcal O(p^2\ell)$ per position & Streamed reference implementation; same objective as FFT\\
+            FFT Gaussian ML & $\mathcal O(p^2\log p)$ per position & $\mathcal O(p)$ numerical entries plus field tables\\
+            FFT with cached energies & Same asymptotic online bound & Additional $\mathcal O(p^2)$ numerical entries; shared precomputation\\
+            Full profile collection & $\mathcal O(p^2\ell)$ to generate & $\Theta(p^2\ell)$ weight entries; subsequent search depends on method\\
+            Known-$g$ scoring & $\mathcal O(2^m\ell)$ per position & After shared evaluations of $g$; can be streamed\\
+            Support linear algebra & $\mathcal O((mt)^3+n(mt)^2)$ bit operations & $\mathcal O((mt)^2+mtn)$ bits if materialized; streaming possible\\
+            Column construction/checks & $\mathcal O(nt)$ field operations & Additional to the binary linear algebra\\
+            \bottomrule
+            \end{tabularx}
+        \end{table}
+
+        One byte per weight gives $128\cdot4095^2=2\,146\,435\,200$ bytes and $256\cdot8191^2=17\,175\,675\,136$ bytes for two full profile collections. These are approximately 2.146 and 17.176 decimal GB. Hash-table overhead and other arrays are additional and prior exact lookup may also store shorter distinguishing prefixes rather than full profiles. We compare asymptotic costs and the reported memory, not wall-clock times across implementations: a timing comparison would require reimplementing the prior attacks under a common setup, which is outside our scope.
+
+        
+\section{Conclusion}
+    \label{sec:conclusion}
+    We studied secret-key recovery from noisy Hamming-weight sequences arising in Classic McEliece decapsulation. Under an additive independent Gaussian noise model, we derived a maximum-likelihood score and expressed it using circular correlations. For $p=2^m-1$, the resulting FFT-based search over all nonzero pairs costs $\mathcal{O}(p^2\log p)$ arithmetic operations per observed position. Sequential processing requires $\mathcal{O}(p)$ working numerical entries when the candidate-dependent energy vectors are computed on demand. Caching these vectors gives a separate time--memory trade-off.
+
+    Our identifiability analysis relates ambiguity between leakage profiles to the affine stabilizer of the Hamming-weight function. For primitive $\alpha$, triviality of this stabilizer characterizes uniqueness once the observation length reaches the stabilization threshold. Primitivity of $X$ is sufficient for this triviality when $m\geq 3$. Conversely, the degree-twelve cyclotomic example admits a scaled Frobenius symmetry: every pair with primitive $\alpha$ belongs to an ambiguity class containing exactly twelve pairs once $\ell\geq24$.
+
+    We recovered the Goppa polynomial from the pair estimates by interpolation with errors, then reconstructed the support from the parity-check columns. Once the required change of basis is known, each support element follows from one field division and a consistency check on the complete column. Our experiments with simulated observations demonstrate full recovery of the secret key in the reported successful runs.
+
+    These results concern the stated leakage model and the intermediate values exposed by the targeted computation. They do not establish the behavior of the attack on an arbitrary implementation. In particular, the present experiments do not replace validation on measured traces.
+
+    Several questions remain open. A practical evaluation should determine how accurately measured leakage follows the assumed model and how modeling errors affect recovery. The cyclotomic example raises a further question: to what extent can the common Goppa polynomial and the public key resolve ambiguities that persist when positions are decoded independently? Until this question is answered, such symmetries should not be regarded as an established countermeasure. Evaluating alternative decoding algorithms likewise requires an explicit analysis of their intermediate values and observable leakage.
+    
+    \subsubsection*{Use of AI tools.}
+        The authors used Anthropic's Claude and OpenAI's ChatGPT to assist with language editing, organization, \LaTeX{} preparation, and discussion and drafting of mathematical arguments. The authors are responsible for verifying the final statements, proofs, references and experimental results.
+
+\bibliographystyle{splncs04}
+\bibliography{biblio}
+
+
+\clearpage
+\appendix
+\renewcommand{\thesection}{\Alph{section}}
+\section{Common value of $\|w^{{(\alpha,\beta)}}\|_2^2$}
+    \label{app:proof_lemma}
+    \begin{lemma}[Sum and mean of squared coordinate weights]
+        \label{lem:squared-weight-sum}
+        Let $m\geq1$, put $q=2^m$, and fix an $\F_2$-basis of $\F_q$.
+        Let $\wt(x)$ denote the Hamming weight of the coordinate vector of $x$ in this basis. Then
+        \[
+            \sum_{x\in\F_q^\times}\wt(x)^2 =\sum_{x\in\F_q}\wt(x)^2 =m(m+1)2^{m-2}.
+        \]
+        Consequently, if $U$ is uniformly distributed over $\F_q$, then
+        \[
+            \mathbb E[\wt(U)^2]=\frac{m(m+1)}4.
+        \]
+        If $V$ is uniformly distributed over $\F_q^\times$, then
+        \[
+            \mathbb E[\wt(V)^2] =\frac{m(m+1)2^{m-2}}{2^m-1}.
+        \]
+        These quantities are independent of the chosen basis.
+    \end{lemma}
+
+    \begin{proof}
+        Write the coordinates of $U$ as $(U_0,\ldots,U_{m-1})$. Since the coordinate map is a bijection from $\F_q$ to $\F_2^m$, this vector is uniformly distributed over $\F_2^m$. Its coordinates are therefore independent Bernoulli random variables with parameter $1/2$.
+
+        Regard each $U_i$ as an integer in $\{0,1\}$. Expanding the square gives
+        \[
+            \wt(U)^2 =\left(\sum_{i=0}^{m-1}U_i\right)^2 =\sum_{i=0}^{m-1}U_i^2 +2\sum_{0\leq i<j<m}U_iU_j.
+        \]
+        Since $U_i^2=U_i$ and the coordinates are independent,
+        \[
+            \mathbb E[U_i^2]=\frac12, \qquad \mathbb E[U_iU_j]=\frac14 \quad\text{for }i\neq j.
+        \]
+        Hence
+        \[
+            \mathbb E[\wt(U)^2] =\frac m2+2\binom m2\frac14 =\frac{m(m+1)}4.
+        \]
+
+        By uniformity,
+        \[
+            \sum_{x\in\F_q}\wt(x)^2 =q\,\mathbb E[\wt(U)^2] =m(m+1)2^{m-2}.
+        \]
+        The term corresponding to zero vanishes, so the sum over $\F_q^\times$ has the same value. Dividing this sum by $q-1$ gives the stated expectation for $V$.
+
+        The argument applies to every $\F_2$-basis. Thus the sums and means are basis-independent, although the weight of an individual field element may depend on the basis.
+    \end{proof}
+
+    \begin{corollary}[Energy of a full primitive profile]
+        \label{cor:full-profile-energy}
+        Let $\alpha\in\F_q^\times$ be primitive, let $\beta\in\F_q^\times$, and put $p=q-1$. Define
+        \[
+            w^{(\alpha,\beta)} =\bigl(\wt(\alpha^j\beta)\bigr)_{j=0}^{p-1}.
+        \]
+        Then
+        \[
+            \bigl\|w^{(\alpha,\beta)}\bigr\|_2^2 =m(m+1)2^{m-2},
+        \]
+        independently of $\alpha$, $\beta$, and the coordinate basis.
+        The average squared weight along the profile is
+        \[
+            \frac1p\bigl\|w^{(\alpha,\beta)}\bigr\|_2^2 =\frac{m(m+1)2^{m-2}}{2^m-1}.
+        \]
+    \end{corollary}
+
+    \begin{proof}
+        Since $\alpha$ is primitive and $\beta\neq0$, the map $j\mapsto\alpha^j\beta$ is a bijection from $\{0,\ldots,p-1\}$ to $\F_q^\times$. Therefore
+        \[
+            \bigl\|w^{(\alpha,\beta)}\bigr\|_2^2 =\sum_{j=0}^{p-1}\wt(\alpha^j\beta)^2 =\sum_{x\in\F_q^\times}\wt(x)^2.
+        \]
+        Apply Lemma~\ref{lem:squared-weight-sum} and divide by $p$ for the average.
+    \end{proof}
+
+\section{Proof of Proposition \ref{prop:prim_implies_c3}}
+    \label{app:proof-pr2}
+\begin{proof}
+    By \cref{lem:unit-stabilizer}, every affine symmetry of $f_\gamma$ is a pair
+    \[
+        (c,e)\in(\Z/p\Z)^\times\times\Z/p\Z
+    \]
+    such that
+    \[
+        f_\gamma(cj+e)=f_\gamma(j)
+        \qquad\text{for every }j\in\Z/p\Z.
+    \]
+    We prove that this equality forces $c=1$ and $e=0$.
+
+    \smallskip
+    \noindent\textbf{Step 1. Change of primitive generator.}
+
+    Let $\gamma'$ be another primitive generator.
+    Since $\gamma$ generates the multiplicative group, there
+    exists $r\in\Z/p\Z$ such that $\gamma'=\gamma^r$.
+    Moreover, $\gcd(r,p)=1$, because $\gamma'$ has order $p$.
+
+    The weight functions associated with the two generators
+    satisfy
+    \[
+        f_{\gamma'}(k)
+        =\wt((\gamma^r)^k)
+        =\wt(\gamma^{rk})
+        =f_\gamma(rk).
+    \]
+    Hence
+    \begin{align*}
+        (c,e)\in\Stab_{\Aff}(f_{\gamma'})
+        &\iff
+        f_\gamma(r(ck+e))=f_\gamma(rk)
+        \quad\text{for every }k\\
+        &\iff
+        f_\gamma(cj+re)=f_\gamma(j)
+        \quad\text{for every }j\\
+        &\iff
+        (c,re)\in\Stab_{\Aff}(f_\gamma).
+    \end{align*}
+    In the second equivalence, we use $j=rk$.
+    This substitution runs through all residues modulo $p$
+    because $r$ is invertible.
+
+    Thus $(c,e)\mapsto(c,re)$ is a bijection between the two
+    stabilizers. Its inverse is $(c,e)\mapsto(c,r^{-1}e)$,
+    and it maps $(1,0)$ to $(1,0)$.
+    Consequently, one stabilizer is trivial if and only if
+    the other is trivial.
+
+    By hypothesis, $X$ is primitive. We may therefore choose
+    $\gamma=X$ and write
+    \[
+        f(k)=\wt(X^k).
+    \]
+
+    \smallskip
+    \noindent\textbf{Step 2. Use the elements of weight one.}
+
+    In the polynomial basis, the elements of weight one are
+    exactly
+    \[
+        1,X,\dots,X^{m-1}.
+    \]
+    Since $X$ has order $p$, their exponents are distinct
+    modulo $p$. Therefore
+    \[
+        f^{-1}(1)=I,
+        \qquad I=\{0,1,\dots,m-1\}\subseteq\Z/p\Z.
+    \]
+
+    Let $(c,e)\in\Stab_{\Aff}(f)$ and define
+    $\tau(j)=cj+e$.
+    The map $\tau$ is bijective because $c$ is invertible.
+    It preserves $f$, so it maps every element of $I$ into
+    $I$. Since $I$ is finite, we obtain
+    \[
+        \tau(I)=I.
+    \]
+
+    We now determine which affine maps can preserve $I$.
+
+    \smallskip
+    \noindent\textbf{Step 3. Determine the multiplier $c$.}
+
+    For $d\in\Z/p\Z$, let
+    \[
+        N(d)=\#\{x\in I:x+d\in I\}.
+    \]
+    Equivalently, $N(d)$ counts ordered pairs $(x,y)\in I^2$
+    with $y-x=d$ modulo $p$.
+
+    The integer differences of elements of $I$ lie between
+    $-(m-1)$ and $m-1$.
+    Since $m\geq3$, we have $p=2^m-1\geq2m$.
+    Thus all integers in this range represent distinct
+    residues modulo $p$.
+
+    For $1\leq d\leq m-1$, the pairs of difference $d$ are
+    \[
+        (0,d),(1,d+1),\dots,(m-1-d,m-1),
+    \]
+    so $N(d)=m-d$.
+    Reversing these pairs gives $N(-d)=m-d$.
+    Every other nonzero residue has count zero. Hence
+    \[
+        \max_{d\neq0}N(d)=m-1,
+    \]
+    and this maximum is attained exactly at $d=1$ and $d=-1$.
+
+    Because $\tau$ permutes $I$, the map
+    \[
+        (x,y)\longmapsto(\tau(x),\tau(y))
+    \]
+    is a bijection of $I^2$. It transforms a difference $d$
+    into the difference
+    \[
+        \tau(y)-\tau(x)=c(y-x)=cd.
+    \]
+    Therefore $N(cd)=N(d)$ for every $d$.
+    Taking $d=1$ gives $N(c)=N(1)=m-1$, so
+    \[
+        c\in\{1,-1\}.
+    \]
+
+    \smallskip
+    \noindent\textbf{Step 4. Determine the translation $e$.}
+
+    Suppose first that $c=1$.
+    Within $I$, the element $0$ is the unique element whose
+    predecessor modulo $p$ does not belong to $I$.
+    A translation preserving $I$ preserves this property.
+    Thus $\tau(0)=0$, which gives $e=0$.
+
+    Now suppose that $c=-1$.
+    The map reverses differences.
+    Since $0$ has no predecessor in $I$, its image $\tau(0)$
+    has no successor in $I$.
+    The unique such element is $m-1$.
+    Hence $e=\tau(0)=m-1$.
+
+    We have proved that every affine symmetry is either the
+    identity or the reflection
+    \[
+        R(j)=m-1-j.
+    \]
+
+    \smallskip
+    \noindent\textbf{Step 5. Exclude the reflection.}
+
+    The unique element of weight $m$ in the polynomial basis is
+    \[
+        u=1+X+\cdots+X^{m-1}.
+    \]
+    This element is nonzero because its coordinate vector
+    consists of $m$ ones.
+    Since $X$ is primitive, there is a unique
+    $k_0\in\Z/p\Z$ such that $u=X^{k_0}$.
+    Hence $f^{-1}(m)=\{k_0\}$.
+
+    Suppose that $R$ preserves $f$.
+    It must fix the unique exponent of weight $m$, so
+    \[
+        m-1-k_0\equiv k_0\pmod p.
+    \]
+    It follows that
+    \[
+        u^2=X^{2k_0}=X^{m-1}.
+    \]
+
+    On the other hand, cancellation in characteristic two gives
+    \[
+        (X+1)u=X^m+1.
+    \]
+    Squaring this equality and substituting $u^2=X^{m-1}$
+    yields
+    \[
+        X^{2m}+1
+        =(X^2+1)X^{m-1}
+        =X^{m+1}+X^{m-1}.
+    \]
+    Bringing all terms to one side and factoring gives
+    \[
+        0=X^{2m}+X^{m+1}+X^{m-1}+1
+         =(X^{m-1}+1)(X^{m+1}+1).
+    \]
+    A field has no zero divisors. Therefore
+    \[
+        X^{m-1}=1
+        \qquad\text{or}\qquad
+        X^{m+1}=1.
+    \]
+    Both equalities contradict $\ord(X)=p$, because
+    \[
+        0<m-1<m+1<p
+        \qquad\text{for }m\geq3.
+    \]
+    Thus $R$ does not preserve $f$.
+
+    Only the identity remains, so
+    $\Stab_{\Aff}(f)=\{(1,0)\}$.
+    Step 1 gives the same conclusion for every primitive
+    generator $\gamma$.
+\end{proof}
+
+\section{Proof of the position-dependent evaluation error}
+    \label{app:dependent-errors}
+    \begin{remark}[Position-dependent evaluation errors]
+        Let $N=n_{\mathrm{pairs}}$, and suppose that evaluation $i$ is correct with probability $\rho_i$. Define the error indicator
+        \[
+            B_i= \begin{cases}
+                0,&\text{if evaluation $i$ is correct},\\
+                1,&\text{otherwise},
+            \end{cases}
+            \qquad
+            E=\sum_{i=1}^{N}B_i.
+        \]
+        Assume that the indicators $B_1,\ldots,B_N$ are independent.
+        Their probabilities need not be equal. The error count $E$
+        then follows a Poisson-binomial distribution.
+
+        Indeed, the probability generating function of $B_i$ is
+        \[
+            \mathbb E[z^{B_i}]
+            =\rho_i+(1-\rho_i)z.
+        \]
+        By independence,
+        \[
+            \mathbb E[z^E]
+            =\prod_{i=1}^{N}\mathbb E[z^{B_i}]
+            =\prod_{i=1}^{N}\bigl(\rho_i+(1-\rho_i)z\bigr).
+        \]
+        On the other hand,
+        \[
+            \mathbb E[z^E]
+            =\sum_{e=0}^{N}\Pr(E=e)z^e.
+        \]
+        Comparing coefficients gives
+        \[
+            \Pr(E=e)
+            =[z^e]\prod_{i=1}^{N}
+               \bigl(\rho_i+(1-\rho_i)z\bigr),
+        \]
+        where $[z^e]P(z)$ denotes the coefficient of $z^e$ in $P(z)$.
+        Equivalently,
+        \[
+            \Pr(E=e)
+            =
+            \sum_{\substack{A\subseteq\{1,\ldots,N\}\\|A|=e}}
+            \prod_{i\in A}(1-\rho_i)
+            \prod_{i\notin A}\rho_i.
+        \]
+        Each subset $A$ specifies exactly which evaluations are
+        erroneous.
+
+        For example, with two evaluations,
+        \[
+            \Pr(E=1)
+            =(1-\rho_1)\rho_2+\rho_1(1-\rho_2),
+        \]
+        corresponding to an error at the first or the second position,
+        but not both.
+
+        The probability that the error count lies within the
+        interpolation radius $e_{\max}$ is therefore
+        \[
+            \Pr(E\leq e_{\max})
+            =\sum_{e=0}^{e_{\max}}
+              [z^e]\prod_{i=1}^{N}
+              \bigl(\rho_i+(1-\rho_i)z\bigr).
+        \]
+        When all $\rho_i=\rho$, the generating function becomes
+        $(\rho+(1-\rho)z)^N$, and the binomial formula follows.
+
+        This probability concerns the error-count condition for
+        polynomial reconstruction. The other interpolation hypotheses,
+        including distinct evaluation points, must also hold.
+        It does not include the additional conditions required for
+        support recovery. Moreover, independence must be justified
+        for the evaluations actually supplied to the decoder;
+        selection or filtering can introduce dependencies.
+    \end{remark}
+\end{document}

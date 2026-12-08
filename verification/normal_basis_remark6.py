@@ -1,4 +1,12 @@
-"""Vérification de la Proposition 3 : critère matriciel effectif pour les bases normales."""
+"""Interprétation en base normale (Remarque 6 de l'article).
+
+Critère matriciel : X engendre une base normale de F_{2^m} sur F_2 ssi la
+matrice M_X des conjugués de Frobenius X^{2^k} est inversible. C'est le cas
+pour Phi_13 (d'où le stabilisateur non trivial, Cor. 4) et faux pour les
+polynômes de définition des jeux officiels. Illustre la Remarque 6 ;
+dans l'article final la Proposition 3 désigne le Frobenius mis à l'échelle
+T(z)=Xz^2 (vérifié via check_stabilizers.py / check_collisions.py).
+"""
 
 import sys
 sys.path.insert(0, 'src')
@@ -6,10 +14,10 @@ sys.path.insert(0, 'src')
 import numpy as np
 import galois
 
-from Classe_Classic_McEliece import CLASSIC_MCELIECE_IRREDUCIBLE_POLYNOMIAL
+from Classic_McEliece import CLASSIC_MCELIECE_IRREDUCIBLE_POLYNOMIAL
 
 
-def proposition3(param, theta_int=None, verbose=True):
+def normal_basis_criterion(param, theta_int=None, verbose=True):
     """Vérifie si theta engendre une base normale de F_{2^m} sur F_2.
     
     Convention des coefficients dans le dictionnaire spec :
@@ -107,6 +115,6 @@ if __name__ == '__main__':
         coeffs = CLASSIC_MCELIECE_IRREDUCIBLE_POLYNOMIAL[param]['irreducible_polynomial']
         irred = galois.Poly(coeffs, field=galois.GF(2))
         
-        result = proposition3(param, theta_int=2, verbose=False)
+        result = normal_basis_criterion(param, theta_int=2, verbose=False)
         verdict = "✓ OUI" if result['engendre_base_normale'] else "✗ NON"
         print(f"{param:<28} {m:>3} {str(irred):<40} {result['rank']:>5} {verdict}")

@@ -7,13 +7,18 @@
         Quelque soit  i dans {0, 1,......., N-1}, w^{(a,b)}_i = w^{(a',b')}_i <===========> (a, b) = (a', b').
 """""
 
+# -----------------------------------------------------------------------------
+# LEGACY (rapport de stage). Cadre C1/C2/C3-étendu, remplacé dans l'article
+# final par le Théorème 1 (A_l singleton <=> Stab_Aff trivial), vérifié par
+# verification/check_stabilizers.py + check_l0_bounds.py. Conservé pour archive.
+# -----------------------------------------------------------------------------
 import sys
 import numpy as np
 from math import gcd
 import time
 sys.path.insert(0, 'src')
 
-from Classe_Classic_McEliece import CLASSIC_MCELIECE_IRREDUCIBLE_POLYNOMIAL
+from Classic_McEliece import CLASSIC_MCELIECE_IRREDUCIBLE_POLYNOMIAL
 
 #===========================================================================
 #                           Arithmetique sur GF(2^m)
